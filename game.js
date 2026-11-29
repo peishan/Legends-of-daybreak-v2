@@ -25039,7 +25039,7 @@ function getSpeakerPortrait(speaker) {
   if (speaker === 'Narrator') return null;
   const member = G.party.find(p => p.n === speaker);
   if (member) return portraitImg(portraitFileNameFor(speaker), member.col + '30', speaker[0]);
-  if (STORY_SPEAKER_PORTRAITS[speaker]) return portraitImg(portraitFileNameFor(speaker), STORY_SPEAKER_PORTRAITS[speaker], speaker[0]);
+  if (STORY_SPEAKER_PORTRAITS[speaker]) return portraitImg(portraitFileNameFor(speaker), STORY_SPEAKER_PORTRAITS[speaker], speaker === 'Kai' ? '\uD83D\uDC76' : speaker[0]); // Kai has no portrait file yet, so he shows a baby emoji
   return null;
 }
 
@@ -25154,7 +25154,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-11-29.246';
+const BUILD_ID = '2026-11-29.247';
 // =========================
 
 
