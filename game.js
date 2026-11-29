@@ -5211,7 +5211,53 @@ storyJournal: {
           { speaker: 'Aisyah', text: '"Do not tell her that," Aisyah says, something almost fond in the warning. "She will insist it is a competition, and then never admit she lost."' },
         ]
       }
-,{
+,
+      {
+        id: 'journal_137_1',
+        title: 'The Marker Nobody Signed',
+        chapter: 137.1,
+        unlockType: 'level',
+        unlockAt: 430,
+        icon: '🪧',
+        summary: 'A small waymarker, left by someone who never wanted credit, shows the party what the Roadwardens actually cared about.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The marker is no taller than a knee: a flat stone, a groove cut for rainwater, and a single line scratched into it. No name. No date. Just an arrow, and underneath it, three words in a careful hand.' },
+          { speaker: 'Varel', text: '"Rest here first," Varel reads aloud, then goes quiet for a moment. "Not the way through. Not a warning. The first thing they wrote down for a stranger was where to sit."' },
+          { speaker: 'Mimi', text: '"That is a strange thing to be proud of," Mimi says, though she is already brushing moss off the groove so the rain can run properly.' },
+          { speaker: 'San', text: 'You sit, because it asked, and the others settle around you one by one. The road ahead will still be there in ten minutes. Somebody cared that you had them.' }
+        ]
+      },
+      {
+        id: 'journal_137_2',
+        title: 'What the Toll Was',
+        chapter: 137.2,
+        unlockType: 'level',
+        unlockAt: 455,
+        icon: '🪙',
+        summary: 'The toll the Roadwardens charged turns out to be a small, odd kindness: you pay it forward.',
+        scenes: [
+          { speaker: 'Narrator', text: 'There is a bowl at the toll-post, and nothing in it but a handful of worn coins and a folded note. No gate, no guard. The post has been unattended for longer than any of you have been alive.' },
+          { speaker: 'Aisyah', text: '"It is a trade-route toll, and it is backwards," Aisyah says, turning a coin over with professional suspicion. "You do not pay it. You leave something for the next person who is short."' },
+          { speaker: 'Eliz', text: '"That is a better economy than any I have seen," Eliz says, and sets a coin down without being asked. "Nobody collects. Everybody just keeps it going."' },
+          { speaker: 'Joel', text: '"Leave one for whoever comes behind us," Joel says quietly. "That seems like the whole rule." Nobody argues. You add your coin, and the bowl does not look any fuller, but it feels it.' }
+        ]
+      },
+      {
+        id: 'journal_137_3',
+        title: 'What They Learned Not to Rush',
+        chapter: 137.3,
+        unlockType: 'level',
+        unlockAt: 480,
+        icon: '🚪',
+        summary: 'Almost at the door, the party finally understands why the Roadwardens went so slowly.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The last stretch before the door is the slowest road of all. The Roadwardens left no shortcuts here, and a dozen places where one would have been easy to cut.' },
+          { speaker: 'Mezstorm', text: '"I would have blasted a way through by now," Mezstorm admits, ruefully, resting a hand on a gatepost worn smooth by a century of careful palms. "That is precisely why they did not let people like me do the building."' },
+          { speaker: 'Varel', text: '"They knew a rushed door stays rushed," Varel says. "Open it badly once and it remembers. They had to teach it, one slow opening at a time, that doors could be safe."' },
+          { speaker: 'San', text: 'You look at the road ahead, patient and unhurried, and for the first time in a long while the waiting does not feel like lost time. It feels like part of the method.' }
+        ]
+      },
+{
         id: 'journal_138',
         title: 'The Door That Opened On Purpose',
         chapter: 138,
@@ -25154,7 +25200,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-11-29.247';
+const BUILD_ID = '2026-11-29.248';
 // =========================
 
 
