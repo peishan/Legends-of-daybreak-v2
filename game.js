@@ -7486,6 +7486,7 @@ storyJournal: {
   // faster with a stronger/more diverse squad). Squads aren't limited: send as many as
   // you have free members for. What gates repeat use is a 2 hour rest per member after
   // collecting, so rotate to a different squad (no member can be in two).
+  speedGrind: { day: -1, usedMin: 0 }, // fast-forward minutes spent today, see SPEED_GRIND_DAILY_MIN
   guildBountyMission: { missions: [], memberCooldowns: {}, selectedMembers: [], lifetimeCompleted: 0 }, // any number of squads out at once; each member rests 2h after collecting
   guildCafePairingsTried: [], // tracks which drink-with pairings have been tried at least once
   visionMachine: { lastUseDay: -1, joelLetterCount: 0 }, // Varel Farseer's window — once per real day, 1M gold
@@ -22690,6 +22691,78 @@ function refreshElixirNow() {
   render();
 }
 
+// === SPEED GRIND ===
+// Lets a short live session stand in for a long one so the screen doesn't have to stay on
+// all day. Fast-forwards N minutes at the session's own observed rate (same method and
+// efficiency as the locked-screen catch-up above), capped per day. Bosses are never rolled.
+const SPEED_GRIND_DAILY_MIN = 240;
+const SPEED_GRIND_STEPS = [30, 60, 120];
+const SPEED_GRIND_MIN_LIVE_MIN = 3; // need a few live minutes to trust the rate
+
+function _speedGrindDay() {
+  if (G.speedGrind.day !== G.gameDay) { G.speedGrind.day = G.gameDay; G.speedGrind.usedMin = 0; }
+  return SPEED_GRIND_DAILY_MIN - G.speedGrind.usedMin;
+}
+// Observed live per-minute rate for whichever AFK mode is running, or null.
+function _speedGrindRate() {
+  if (G.afkAdventure.active) {
+    const a = G.afkAdventure;
+    const live = (a.activeMs + (a.backgroundedAt ? 0 : Date.now() - (a.lastResumeTime || Date.now()))) / 60000;
+    if (live < SPEED_GRIND_MIN_LIVE_MIN) return null;
+    return { mode: 'adv', xp: a.totalXp / live, gold: a.totalGold / live, kills: a.totalKills / live };
+  }
+  if (G.grindAfkMode && G.endlessGrind.active) {
+    const g = G.endlessGrind, live = (Date.now() - G.grindAfkStartTime) / 60000;
+    if (!(live >= SPEED_GRIND_MIN_LIVE_MIN)) return null;
+    return { mode: 'grind', xp: (g.totalXp - (G.grindAfkStartXp || 0)) / live, gold: (g.totalGold - (G.grindAfkStartGold || 0)) / live, kills: 0 };
+  }
+  return null;
+}
+function speedGrind(minutes) {
+  const left = _speedGrindDay();
+  const r = _speedGrindRate();
+  if (!r || left <= 0) return;
+  const m = Math.min(minutes, left);
+  const xp = Math.floor(r.xp * m * AFK_BG_CATCHUP_EFFICIENCY);
+  const gold = Math.floor(r.gold * m * AFK_BG_CATCHUP_EFFICIENCY);
+  if (xp <= 0 && gold <= 0) return;
+  G.speedGrind.usedMin += m;
+  G.p.xp += xp; G.p.gold += gold;
+  if (r.mode === 'adv') { G.afkAdventure.totalXp += xp; G.afkAdventure.totalGold += gold; G.afkAdventure.totalKills += Math.floor(r.kills * m * AFK_BG_CATCHUP_EFFICIENCY); }
+  else { G.endlessGrind.totalXp += xp; G.endlessGrind.totalGold += gold; }
+  lg('⏩ Speed Grind: ' + m + ' minutes fast-forwarded: +' + xp.toLocaleString() + ' XP, +' + gold.toLocaleString() + 'G.');
+  lvlup();
+  render();
+}
+function speedGrindHtml() {
+  const left = _speedGrindDay();
+  const r = _speedGrindRate();
+  let h = '<div style="text-align:center;margin:8px 0;padding:8px;background:var(--bg-hover);border-radius:10px;">';
+  h += '<div style="font-size:12px;font-weight:700;">⏩ Speed Grind <span style="font-weight:400;color:var(--text-dim);">(' + Math.max(0, left) + ' of ' + SPEED_GRIND_DAILY_MIN + ' min left today)</span></div>';
+  if (left <= 0) h += '<div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Used up for today. Back tomorrow.</div>';
+  else if (!r) h += '<div style="font-size:11px;color:var(--text-dim);margin-top:4px;">Needs ' + SPEED_GRIND_MIN_LIVE_MIN + ' live minutes to read your rate.</div>';
+  else {
+    h += '<div style="display:flex;gap:6px;justify-content:center;margin-top:6px;">';
+    for (const m of SPEED_GRIND_STEPS) {
+      if (m > left && m !== SPEED_GRIND_STEPS[0]) continue;
+      const use = Math.min(m, left);
+      h += '<button onclick="speedGrind(' + m + ')" class="btn-outline-ghost" style="width:auto;margin:0;padding:6px 10px;font-size:12px;">+' + use + 'm · ~' + Math.floor(r.xp * use * AFK_BG_CATCHUP_EFFICIENCY).toLocaleString() + ' XP</button>';
+    }
+    h += '</div>';
+  }
+  h += '<button onclick="batterySaverOn()" class="btn-outline-ghost" style="width:auto;margin:8px 0 0;padding:6px 10px;font-size:12px;">🔋 Dim screen (keeps grinding)</button>';
+  return h + '</div>';
+}
+function batterySaverOn() {
+  if (document.getElementById('battery-saver')) return;
+  const d = document.createElement('div');
+  d.id = 'battery-saver';
+  d.style.cssText = 'position:fixed;inset:0;background:#000;color:#555;z-index:99999;display:flex;align-items:center;justify-content:center;font-size:14px;text-align:center;padding:24px;';
+  d.textContent = 'Still grinding. Tap anywhere to wake.';
+  d.onclick = () => d.remove();
+  document.body.appendChild(d);
+}
+
 function renderAfkAdventureBar() {
   const a = document.getElementById('app'); if (!a) return;
   const adv = G.afkAdventure;
@@ -22701,6 +22774,7 @@ function renderAfkAdventureBar() {
     + '<div class="afk-grind-title">🎯 AFK Adventure</div>'
     + '<div style="text-align:center;font-size:12px;color:var(--text-dim);margin-bottom:12px;">' + zoneNames + '</div>'
     + afkXpBoosterHtml()
+    + speedGrindHtml()
     + '<div class="afk-grind-stats">'
     + '<span>\u23F1\uFE0F ' + minutesPassed + 'm</span>'
     + '<span>\u2694\uFE0F ' + adv.totalKills + '</span>'
@@ -22751,6 +22825,7 @@ function renderAfkGrindBar() {
     + afkVitalsHtml()
     + '<div class="afk-grind-title">⚔️ Grind Room \u2014 Wave ' + g.wave + '</div>'
     + afkXpBoosterHtml()
+    + speedGrindHtml()
     + '<div class="afk-grind-stats">'
     + '<span>\u23F1\uFE0F ' + minutesPassed + 'm</span>'
     + '<span>\u2728 +' + xpGained.toLocaleString() + ' XP</span>'
@@ -25079,7 +25154,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-11-22.245';
+const BUILD_ID = '2026-11-29.246';
 // =========================
 
 
@@ -25223,6 +25298,7 @@ function saveGame() {
     guildChronicle: G.guildChronicle || [],
     guildGatherLastCollectedDay: G.guildGather.lastCollectedDay,
     guildBountyMission: G.guildBountyMission,
+    speedGrind: G.speedGrind,
     guildCafePairingsTried: G.guildCafePairingsTried,
     mercenaryBlitz: G.mercenaryBlitz,
     dragonHuntBlitz: G.dragonHuntBlitz,
@@ -25606,6 +25682,7 @@ function _loadGameInner() {
     G.guildGather.lastCollectedDay = data.guildGatherLastCollectedDay !== undefined ? data.guildGatherLastCollectedDay : -1;
     if (data.guildBountyMission) G.guildBountyMission = data.guildBountyMission;
     normalizeGuildBountyMission();
+    G.speedGrind = data.speedGrind || { day: -1, usedMin: 0 };
     G.guildCafePairingsTried = data.guildCafePairingsTried || [];
     if (data.mercenaryBlitz) G.mercenaryBlitz = data.mercenaryBlitz;
     if (data.dragonHuntBlitz) G.dragonHuntBlitz = data.dragonHuntBlitz;
