@@ -25075,6 +25075,9 @@ function portraitFileNameFor(name) {
 // lookup below) who nonetheless have their own portrait art. Add more names here as
 // more art gets supplied — same fallback-safe pattern as everything else art-related,
 // so a missing file just quietly falls back to the letter avatar, never breaks.
+// Emoji shown instead of the letter when a speaker's portrait file is missing. A real
+// portraits/<name>.jpg always wins; this only covers the gap.
+const STORY_SPEAKER_FALLBACK_ICONS = { 'Kai': '\uD83D\uDC76', 'Renn': '\uD83D\uDCD6' };
 const STORY_SPEAKER_PORTRAITS = {
   'Renn': '#3b82f630',
   'Kai': '#f472b630',
@@ -25085,7 +25088,7 @@ function getSpeakerPortrait(speaker) {
   if (speaker === 'Narrator') return null;
   const member = G.party.find(p => p.n === speaker);
   if (member) return portraitImg(portraitFileNameFor(speaker), member.col + '30', speaker[0]);
-  if (STORY_SPEAKER_PORTRAITS[speaker]) return portraitImg(portraitFileNameFor(speaker), STORY_SPEAKER_PORTRAITS[speaker], speaker === 'Kai' ? '\uD83D\uDC76' : speaker[0]); // Kai has no portrait file yet, so he shows a baby emoji
+  if (STORY_SPEAKER_PORTRAITS[speaker]) return portraitImg(portraitFileNameFor(speaker), STORY_SPEAKER_PORTRAITS[speaker], STORY_SPEAKER_FALLBACK_ICONS[speaker] || speaker[0]);
   return null;
 }
 
@@ -25200,7 +25203,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-11-29.248';
+const BUILD_ID = '2026-11-29.249';
 // =========================
 
 
