@@ -12217,10 +12217,72 @@ function getTodayTodos() {
   } catch (e) { console.warn('[Todos]', e); }
   return items;
 }
+// === ONE-TAP CHORES ===
+// Does the daily guild chores that never need a decision: claim the weekly reward, collect idle
+// gathering, collect returned bounty squads, then send the free members back out in squads of up
+// to 5 with a mix of roles. Kindling and the Rune Vault stay manual: they ask for a choice or a
+// puzzle. Order matters: gathering is collected before anyone is dispatched, since members out on a
+// mission can't gather.
+function getChoresPlan() {
+  const plan = [];
+  try {
+    if (!G.guildJoined) return plan;
+    if (isWeeklyGuildRewardAvailable()) plan.push('claim the weekly guild reward');
+    if (canCollectGuildMaterials()) plan.push('collect idle gathering');
+    const ready = getReadyBountyMissions().length;
+    if (ready) plan.push('collect ' + ready + ' returned squad' + (ready > 1 ? 's' : ''));
+    const free = getAvailableBountyMembers().length; // members in a returned squad rest 2h, so they don't count
+    if (free > 0) plan.push('send ' + Math.ceil(free / GUILD_BOUNTY_MAX_SQUAD) + ' bounty squad' + (free > GUILD_BOUNTY_MAX_SQUAD ? 's' : '') + ' out');
+  } catch (e) { console.warn('[Chores]', e); }
+  return plan;
+}
+function _pickChoreSquad(pool) {
+  // Round-robin across archetypes so each squad gets the role-diversity bonus.
+  const byArch = {};
+  pool.forEach(d => { (byArch[d.bountyArchetype || 'x'] = byArch[d.bountyArchetype || 'x'] || []).push(d); });
+  const squad = [];
+  while (squad.length < GUILD_BOUNTY_MAX_SQUAD) {
+    let added = false;
+    for (const k of Object.keys(byArch)) {
+      if (squad.length >= GUILD_BOUNTY_MAX_SQUAD) break;
+      const d = byArch[k].shift();
+      if (d) { squad.push(d.id); added = true; }
+    }
+    if (!added) break;
+  }
+  return squad;
+}
+function doTodayChores() {
+  if (!G.guildJoined) return;
+  const done = [];
+  if (isWeeklyGuildRewardAvailable()) { claimWeeklyGuildReward(); done.push('weekly reward'); }
+  if (canCollectGuildMaterials()) { collectGuildMemberMaterials(); done.push('gathering'); }
+  let collected = 0;
+  for (let i = G.guildBountyMission.missions.length - 1; i >= 0; i--) {
+    if (Date.now() >= G.guildBountyMission.missions[i].resolveTime) { collectGuildBountyMission(i); collected++; }
+  }
+  if (collected) done.push(collected + ' squad' + (collected > 1 ? 's' : '') + ' collected');
+  let sent = 0;
+  for (let guard = 0; guard < 10; guard++) {
+    const pool = getAvailableBountyMembers();
+    if (!pool.length) break;
+    G.guildBountyMission.selectedMembers = _pickChoreSquad(pool);
+    if (!canDispatchGuildBountyMission()) break;
+    dispatchGuildBountyMission();
+    sent++;
+  }
+  G.guildBountyMission.selectedMembers = [];
+  if (sent) done.push(sent + ' squad' + (sent > 1 ? 's' : '') + ' sent');
+  showToast(done.length ? '✅ Chores done: ' + done.join(', ') : 'Nothing to do right now', 'gold');
+  render();
+}
+
 function rTodayTodoPanel() {
   const items = getTodayTodos();
   let h = '<div class="panel' + (items.length ? ' panel-gold' : '') + '">';
   h += '<div class="panel-title" style="' + (items.length ? 'color:var(--gold);' : '') + 'margin-bottom:6px;">✅ To Do Today</div>';
+  const chores = getChoresPlan();
+  if (chores.length) h += '<button onclick="doTodayChores()" class="abtn" style="width:100%;margin-bottom:8px;">✨ Do today\'s chores</button><div class="btn-hint" style="margin:-2px 0 8px;text-align:center;">Will: ' + chores.join(', ') + '</div>';
   if (!items.length) {
     const v0 = getVoyageReminder();
     return h + '<div class="btn-hint">All caught up for today.</div>' + (v0 && !v0.open ? '<div class="btn-hint" style="margin-top:6px;">⚓ ' + v0.text + '</div>' : '') + '</div>';
@@ -25203,7 +25265,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-11-29.249';
+const BUILD_ID = '2026-12-05.250';
 // =========================
 
 
