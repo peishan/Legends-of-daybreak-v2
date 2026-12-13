@@ -4325,6 +4325,20 @@ storyJournal: {
           { speaker: 'Iris', text: '"Mind if Ash and I come with you a while?" Iris asks, something hopeful under the careful casualness of it. "It has been a long time since going looking felt like something other than a solitary habit."' },
           { speaker: 'San', text: '"We would like that," you say, and Soel, pressed warm against your side, seems to agree completely.' },
         ]
+      },{
+        id: 'journal_101_1',
+        title: 'What Iris Teaches Without Meaning To',
+        chapter: 101.1,
+        unlockType: 'level',
+        unlockAt: 125,
+        icon: '🦊',
+        summary: 'Iris does not explain the practice. She just does it, and San finally sees what was being shown.',
+        scenes: [
+          { speaker: 'Narrator', text: 'Iris never gives a lesson. She tends a dying fire, notes a loose stone, answers the fox without looking up. It takes San a long afternoon to realize that this is the lesson.' },
+          { speaker: 'Iris', text: '"It is not complicated," Iris says, when San finally asks. "You notice a small thing, and you do not look away. Then you do it again tomorrow."' },
+          { speaker: 'Joel', text: '"That is the whole thing?" Joel asks, a little stunned. "I had a theory with four parts."' },
+          { speaker: 'San', text: '"Keep the theory," you tell him, smiling. "I think it needed the afternoon more than the parts."' }
+        ]
       },
       {
         id: 'journal_102',
@@ -4345,6 +4359,20 @@ storyJournal: {
           { speaker: 'San', text: '"I am glad it got boring," you say, and mean it completely, watching Joel\'s face do something soft at the word. "Boring, safe, chosen. I spent a long time not knowing that was even an option."' },
           { speaker: 'Iris', text: '"To boring," Iris says, lifting nothing in particular in a mock toast, and Ash huffs out something that might be a laugh if a fox could laugh.' },
           { speaker: 'Joel', text: '"To boring," you all echo, and the fire keeps burning, and nothing dramatic happens at all, and that turns out to be exactly enough.' },
+        ]
+      },{
+        id: 'journal_102_1',
+        title: 'What Ash Thinks of All This',
+        chapter: 102.1,
+        unlockType: 'level',
+        unlockAt: 175,
+        icon: '🔥',
+        summary: 'Ash has had opinions the whole time. San finally learns to hear them.',
+        scenes: [
+          { speaker: 'Narrator', text: 'Ash has been quietly judging every campsite since the first one. It is only now, a hundred and seventy-five levels in, that San realizes how consistent the judgments are.' },
+          { speaker: 'Iris', text: '"He likes high ground and dislikes wet socks," Iris translates, deadpan. "He has opinions about you, too. Good ones, mostly."' },
+          { speaker: 'Joel', text: '"Mostly?" Joel asks. Ash looks at him for a long, level moment, and Joel decides not to push it.' },
+          { speaker: 'San', text: 'You laugh, properly, for the first time in days, and the fox flicks one ear in what is clearly approval.' }
         ]
       },
       {
@@ -7165,6 +7193,20 @@ storyJournal: {
           { speaker: 'Renn', text: '"Then I would call this a genuine success," Renn says, something quietly proud in it that he does not often let show. "Not the ending of the gap. Simply proof, undeniable now, that it was never as absolute as it looked."' },
           { speaker: 'Narrator', text: 'San writes to Kai that evening, the ordinary way, letter and ink and the same patient distance as always \u2014 and finds, for the first time, that the slowness of it does not weigh on her the way it once did. Some gaps, she is learning, do not need to close completely to stop feeling quite so absolute.' },
         ]
+      },{
+        id: 'journal_237_1',
+        title: 'The Long Look Down',
+        chapter: 237.1,
+        unlockType: 'level',
+        unlockAt: 925,
+        icon: '🪽',
+        summary: 'From this high up, everything the party has crossed looks small, orderly, and entirely survivable.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The air here is thin enough that you hear your own breathing. Below you, the whole road laid out, every crossing small enough to cover with a thumb.' },
+          { speaker: 'Aisyah', text: '"It did not feel that small while we were in it," Aisyah says, not quite a complaint.' },
+          { speaker: 'Renn', text: '"That is the trick of altitude," Renn says, scribbling. "It does not make the road easier. It makes you kinder about it."' },
+          { speaker: 'San', text: 'You look down a long while, and find you are not proud so much as relieved, and you let that be enough.' }
+        ]
       },
       {
         id: 'journal_238',
@@ -7180,6 +7222,34 @@ storyJournal: {
           { speaker: 'Mezstorm', text: '"Some watchfulness gets too old to put down," Mezstorm says, watching the clouds close over the place it stood. "It stops being a duty and becomes the only shape you have left."' },
           { speaker: 'San', text: '"Then the least we owe it is to say it out loud," you say, quietly. "You can stop now. Whatever you were keeping safe, it is safe."' },
           { speaker: 'Narrator', text: 'Nothing up here needed winning. It needed someone to tell it, at last, that it was allowed to rest. You leave the top of the sky quieter than you found it.' }
+        ]
+      },{
+        id: 'journal_238_1',
+        title: 'Where Wanting Gets Answered',
+        chapter: 238.1,
+        unlockType: 'level',
+        unlockAt: 975,
+        icon: '🪔',
+        summary: 'Every wish here was answered. Not one was answered quite right.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The djinn here are courteous, ancient, and relentlessly literal. Every wish ever made in their hearing was granted, to the letter, and almost none went well.' },
+          { speaker: 'Eliz', text: '"They are not cruel," Eliz says, watching one hover politely beside a broken lamp. "They just listened to the words and not the person."' },
+          { speaker: 'Mezstorm', text: '"That is the worst kind of listening," Mezstorm says, with feeling. "I have been on the receiving end."' },
+          { speaker: 'San', text: '"Then we say what we mean," you tell them. "Slowly. As many times as it takes."' }
+        ]
+      },{
+        id: 'journal_238_2',
+        title: 'Say Exactly What You Mean',
+        chapter: 238.2,
+        unlockType: 'level',
+        unlockAt: 1020,
+        icon: '🗣️',
+        summary: 'A djinn teaches San the oldest rule of wishing: say the thing you actually want.',
+        scenes: [
+          { speaker: 'Narrator', text: 'A djinn drifts alongside you for an hour, saying nothing, and then asks, very carefully, what you actually want. It has not asked anyone that in a very long time.' },
+          { speaker: 'San', text: 'You think about it honestly. Not a treasure. Not a victory. "Everyone I love, safe and fed, and the road home when it is time," you say. "Not today. When it is time."' },
+          { speaker: 'Narrator', text: 'The djinn is silent for a long, startled moment. "That," it says at last, "is the first wish I have heard that I know how to grant correctly."' },
+          { speaker: 'Aisyah', text: '"Do not look at me," Aisyah mutters, eyes suspiciously bright. "I have dust in my eye."' }
         ]
       },
       {
@@ -25490,6 +25560,7 @@ function portraitFileNameFor(name) {
   // Mezstorm's reversion (Ch.192-204) completes the moment journal_204 is read —
   // her portrait switches to the female art from that point on, permanently. No
   // separate flag needed: story progress already tracks this exactly.
+  if (name === 'Mez') name = 'Mezstorm';
   if (name === 'Mezstorm' && (G.storyJournal.read || []).includes('journal_204')) return 'mezstormfemale';
   return name.toLowerCase().replace(/[\s.]/g, '');
 }
@@ -25499,11 +25570,13 @@ function portraitFileNameFor(name) {
 // so a missing file just quietly falls back to the letter avatar, never breaks.
 // Emoji shown instead of the letter when a speaker's portrait file is missing. A real
 // portraits/<name>.jpg always wins; this only covers the gap.
-const STORY_SPEAKER_FALLBACK_ICONS = { 'Kai': '\uD83D\uDC76', 'Renn': '\uD83D\uDCD6' };
+const STORY_SPEAKER_FALLBACK_ICONS = { 'Kai': '\uD83D\uDC76', 'Renn': '\uD83D\uDCD6', 'Varel': '\uD83D\uDCDC', 'Varel Farseer': '\uD83D\uDCDC', 'Parco': '\u2693', 'Bapoleon': '\uD83C\uDF96\uFE0F', 'Jorvin': '\uD83E\uDDF3', 'Captain Kade': '\u2694\uFE0F', 'Sinbad': '\u26F5', 'Zheng He': '\uD83D\uDEA2' };
 const STORY_SPEAKER_PORTRAITS = {
   'Renn': '#3b82f630',
   'Kai': '#f472b630',
-  'Jovie': '#f59e0b30'
+  'Jovie': '#f59e0b30',
+  'Mez': '#a78bfa30', 'Varel': '#38bdf830', 'Varel Farseer': '#38bdf830', 'Parco': '#0ea5e930', 'Bapoleon': '#a855f730',
+  'Jorvin': '#f9731630', 'Captain Kade': '#ef444430', 'Sinbad': '#14b8a630', 'Zheng He': '#eab30830'
 };
 function getSpeakerPortrait(speaker) {
   if (speaker === 'San') return portraitImg('san', '#7c3aed30', 'S');
@@ -25625,7 +25698,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-13.252';
+const BUILD_ID = '2026-12-13.253';
 // =========================
 
 
