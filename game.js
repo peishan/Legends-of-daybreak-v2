@@ -7823,6 +7823,7 @@ storyJournal: {
   // faster with a stronger/more diverse squad). Squads aren't limited: send as many as
   // you have free members for. What gates repeat use is a 2 hour rest per member after
   // collecting, so rotate to a different squad (no member can be in two).
+  rested: { mins: 0, last: 0 }, // rested XP: minutes of double XP stored up while away
   speedGrind: { day: -1, usedMin: 0 }, // fast-forward minutes spent today, see SPEED_GRIND_DAILY_MIN
   guildBountyMission: { missions: [], memberCooldowns: {}, selectedMembers: [], lifetimeCompleted: 0 }, // any number of squads out at once; each member rests 2h after collecting
   guildCafePairingsTried: [], // tracks which drink-with pairings have been tried at least once
@@ -12006,6 +12007,7 @@ function storyPopupTick() {
     storyPopupWatch();
     unlockTipWatch();
     elixirWarnWatch();
+    restedTick();
     beatTick();
     if (_storyPopupQueue.length && isStoryPopupsEnabled() && storyPopupSafeNow()) {
       const qid = _storyPopupQueue.shift();
@@ -12648,6 +12650,7 @@ function rTodayTodoPanel() {
   const items = getTodayTodos();
   let h = '<div class="panel' + (items.length ? ' panel-gold' : '') + '">';
   h += '<div class="panel-title" style="' + (items.length ? 'color:var(--gold);' : '') + 'margin-bottom:6px;">✅ To Do Today</div>';
+  if (isRestedActive()) h += '<div class="btn-hint" style="margin:-2px 0 8px;text-align:center;color:var(--gold);">😴 Rested: ' + Math.ceil(G.rested.mins) + ' min of double XP stored. Fight or go AFK to use it.</div>';
   const chores = getChoresPlan();
   if (chores.length) h += '<button onclick="doTodayChores()" class="abtn" style="width:100%;margin-bottom:8px;">✨ Do today\'s chores</button><div class="btn-hint" style="margin:-2px 0 8px;text-align:center;">Will: ' + chores.join(', ') + '</div>';
   if (!items.length) {
@@ -15260,11 +15263,35 @@ function getPrestigeXpMult() { return 1 + (G.prestige.xpBonusPct || 0) / 100 + g
 // Growth Elixir — real-time-duration XP boost, checked live against Date.now() rather
 // than needing a separate expiry tick. Stacks multiplicatively with everything else
 // (Guild, Prestige), same as those do with each other.
+// === RESTED XP ===
+// Time away stores up double-XP time (1 minute per RESTED_AWAY_PER_MIN minutes away, up to the cap),
+// which then drains only while you are actually fighting. It stacks with the growth elixir. A short
+// check-in after a long break earns a lot, so you never have to keep the screen on to keep up.
+const RESTED_CAP_MIN = 90;
+const RESTED_AWAY_PER_MIN = 3;
+const RESTED_MIN_AWAY = 15; // shorter gaps are just a refresh, not a rest
+function addRestedFromAway(awayMin) {
+  if (!(awayMin >= RESTED_MIN_AWAY)) return;
+  const gain = Math.floor(awayMin / RESTED_AWAY_PER_MIN);
+  const before = G.rested.mins;
+  G.rested.mins = Math.min(RESTED_CAP_MIN, before + gain);
+  if (G.rested.mins > before) setTimeout(() => { try { showToast('😴 Rested: ' + Math.floor(G.rested.mins) + ' min of double XP stored', 'gold'); } catch (e) {} }, 2500);
+}
+function isRestedActive() { return G.rested && G.rested.mins > 0; }
+function restedTick() {
+  const now = Date.now();
+  const dt = G.rested.last ? Math.min(10000, now - G.rested.last) : 0;
+  G.rested.last = now;
+  if (!isRestedActive() || !dt) return;
+  const fighting = G.cbt && (G.cbt.on || G.cbt.autoCombat) && (G.state === 'combat' || G.afkAdventure.active || G.grindAfkMode);
+  if (fighting) G.rested.mins = Math.max(0, G.rested.mins - dt / 60000);
+}
 function getExpBoosterMult() {
+  const rested = isRestedActive() ? 1 : 0;
   if (G.expBooster && G.expBooster.expiresAt > Date.now()) {
-    return 1 + G.expBooster.mult;
+    return 1 + G.expBooster.mult + rested;
   }
-  return 1;
+  return 1 + rested;
 }
 function getPrestigeGoldMult() { return 1 + (G.prestige.goldBonusPct || 0) / 100 + getPrestigeMilestoneBonus('goldBonusFlat') + getGuildWarFieldBonus('goldPct'); }
 
@@ -23212,6 +23239,10 @@ function toggleAutoNext() {
 // obvious at a glance whether the potion needs refreshing before it lapses, rather
 // than only finding out mid-session once the boosted numbers quietly stop being boosted.
 function afkXpBoosterHtml() {
+  const restedLine = isRestedActive() ? '<div style="text-align:center;font-size:11px;color:var(--gold);margin-bottom:6px;">😴 Rested: double XP for ' + Math.ceil(G.rested.mins) + ' more min of fighting</div>' : '';
+  return restedLine + afkXpBoosterInnerHtml();
+}
+function afkXpBoosterInnerHtml() {
   const active = G.expBooster && G.expBooster.expiresAt > Date.now();
   if (!active) {
     return '<div style="text-align:center;font-size:11px;color:var(--text-dim);margin-bottom:12px;">No XP boost active</div>';
@@ -25722,7 +25753,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-13.254';
+const BUILD_ID = '2026-12-13.255';
 // =========================
 
 
@@ -25867,6 +25898,7 @@ function saveGame() {
     guildGatherLastCollectedDay: G.guildGather.lastCollectedDay,
     guildBountyMission: G.guildBountyMission,
     speedGrind: G.speedGrind,
+    rested: G.rested,
     guildCafePairingsTried: G.guildCafePairingsTried,
     mercenaryBlitz: G.mercenaryBlitz,
     dragonHuntBlitz: G.dragonHuntBlitz,
@@ -26251,6 +26283,8 @@ function _loadGameInner() {
     if (data.guildBountyMission) G.guildBountyMission = data.guildBountyMission;
     normalizeGuildBountyMission();
     G.speedGrind = data.speedGrind || { day: -1, usedMin: 0 };
+    G.rested = data.rested || { mins: 0, last: 0 };
+    if (data.lastSaveTime) addRestedFromAway((Date.now() - data.lastSaveTime) / 60000);
     G.guildCafePairingsTried = data.guildCafePairingsTried || [];
     if (data.mercenaryBlitz) G.mercenaryBlitz = data.mercenaryBlitz;
     if (data.dragonHuntBlitz) G.dragonHuntBlitz = data.dragonHuntBlitz;
