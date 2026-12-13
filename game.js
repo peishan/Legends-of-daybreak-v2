@@ -15755,6 +15755,29 @@ function startTempleHunt(bossName) {
   render();
 }
 
+// The first three strongholds are claimed by their own boss (hooked separately). The rest had no
+// way to be claimed at all, so each now opens on defeating the boss that closes its stretch of
+// the map. Also checked on load, so a boss already beaten counts straight away.
+const STRONGHOLD_BOSS_CLAIMS = {
+  bunniesWarren: 'The Order That Never Stood Down',
+  settledPlace: 'An Unwritten Thing',
+  watchedHall: 'The Draft That Kept Drawing',
+  heldGround: 'The Taotie, Still Hungry',
+  higherGround: 'The Original Height, Watching Still',
+  hollowRoad: 'What Patience Alone Actually Earns',
+  quietCountry: 'What the Road Becomes When It Is Done'
+};
+function checkStrongholdBossClaims(justDefeated) {
+  for (const id in STRONGHOLD_BOSS_CLAIMS) {
+    if (!STRONGHOLDS[id] || G.strongholds[id]) continue;
+    const boss = STRONGHOLD_BOSS_CLAIMS[id];
+    const beaten = justDefeated === boss || (G.bestiary && G.bestiary[boss] && G.bestiary[boss].kills > 0);
+    if (!beaten) continue;
+    claimStronghold(id);
+    if (justDefeated === boss) showToast('🗼 ' + STRONGHOLDS[id].name + ' claimed!', 'gold');
+  }
+}
+
 function claimStronghold(id) {
   const def = STRONGHOLDS[id];
   if (!def) return;
@@ -21106,6 +21129,7 @@ function handleVictory() {
     lg('   The Waking Edge opens ahead of you — the last solid ground before the map simply runs out.');
     claimStronghold('wakingEdge'); // guaranteed on defeat, independent of any quest-chain state
   }
+  if (G.currentBoss) checkStrongholdBossClaims(G.currentBoss.n);
   if (G.p.hp === 1) { G.p.survivedCritical = true; }
   checkAchievements();
   
@@ -25698,7 +25722,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-13.253';
+const BUILD_ID = '2026-12-13.254';
 // =========================
 
 
@@ -26584,6 +26608,7 @@ function _loadGameInner() {
     const defeatedVerdantHeart = (G.bestiary && G.bestiary['The Verdant Heart'] && G.bestiary['The Verdant Heart'].kills > 0)
       || (G.raidProgress && G.raidProgress.cleared && G.raidProgress.cleared.includes('the_verdant_heart_raid'));
     if (defeatedVerdantHeart) claimStronghold('wakingEdge');
+    checkStrongholdBossClaims();
 
     if (data.soelCommentCooldown !== undefined) {
       G.soelCommentCooldown = data.soelCommentCooldown;
@@ -30755,7 +30780,7 @@ function rStrongholds() {
       // a locked door. Now it shows plainly, same as any other locked content.
       h += '<div class="panel" style="opacity:0.6;">';
       h += '<div class="panel-title">🔒 ' + def.icon + ' ' + def.name + '</div>';
-      h += '<div class="btn-hint" style="margin-top:6px;">Defeat ' + (STRONGHOLD_UNLOCK_BOSS[id] || 'the appropriate boss') + ' to unlock.</div>';
+      h += '<div class="btn-hint" style="margin-top:6px;">Defeat ' + (STRONGHOLD_UNLOCK_BOSS[id] || STRONGHOLD_BOSS_CLAIMS[id] || 'the appropriate boss') + ' to unlock.</div>';
       h += '</div>';
       continue;
     }
