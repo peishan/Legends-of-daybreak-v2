@@ -875,6 +875,35 @@ const G = {
     { n: 'Every Kind of Wanting, Gathered Together', lv: 1230, elem: 'none', d: "Patient fox spirits and impatient ones, interrupted dead and hungry ghosts, newly sentient things and ancient untroubled ones \u2014 all of it here at once, every possible relationship to wanting more, none of them actually in competition.", en: ['A Huli Jing and a Jiangshi, Entirely Indifferent to Each Other', 'Something Yaoguai Standing Near Something Egui', 'The Gathering of Every Way This World Has Learned to Want'], loot: ['Proof Wanting Takes More Forms Than Anyone Expects', 'Every Kind of Longing, Represented in One Place', 'Something Caught Among All of It at Once'], xp: 19500, g: 11700, dg: 'impossible' },
     { n: 'The Last Step Before Ascension', lv: 1240, elem: 'none', d: "Whatever is at the peak of this world is close now \u2014 close enough that even the most patient huli jing out here seem nervous, close enough that the whole practice of cultivating suddenly feels smaller than whatever is actually waiting at the top.", en: ['Something Sent Down to Test Your Own Patience', 'A Guardian of the Final Ascent', 'The Last Trial Before Whatever Waits at the Peak'], loot: ['A Test, Passed the Patient Way Rather Than the Fast One', 'Proof the Peak Rewards Cultivation, Not Shortcuts', 'Something That Was Never Meant to Be Rushed Toward'], xp: 19700, g: 11820, dg: 'impossible' },
     { n: 'What Ascension Actually Looks Like', lv: 1250, elem: 'none', d: "The peak of it, finally \u2014 not a fox spirit, not a ghost, not anything still in the middle of becoming. Just the practice itself, completed, patient, old enough to remember every shortcut it ever watched someone else regret taking.", en: ['The Completed Cultivation, Patient to the End', 'Something Older Than Every Shortcut It Has Ever Watched Fail', 'The Peak That Was Always Reachable, Just Never Quickly'], loot: ['An Ascension, Finally Earned Rather Than Stolen', 'Proof Patience Was Always Going to Be the Actual Answer', 'The Last Thing This World Was Ever Climbing Toward'], xp: 19900, g: 11940, dg: 'impossible' },
+    // === WORLD 13 (Lv1260-1380) and WORLD 14 (Lv1390-1500) ===
+    // Written for a player who has finished the climb: the road after it (World 13, The Hollow
+    // Road) and the quiet country at the end of it (World 14). Deliberately restful in tone, with
+    // no new ending for the route home, which stays unwritten.
+    { n: 'The Road That Remained', lv: 1260, elem: 'none', d: "After every climb, a plain road: flat, patient, and still going. Whatever lives along it was never trying to reach anything, only to keep the road from being forgotten.", en: ['A Waymarker Spirit, Still Pointing', 'Something That Swept the Road for Centuries', 'The Road Itself, Mildly Curious About You'], loot: ['A Pebble Worn Smooth by Ten Thousand Boots', 'Proof Roads Remember Who Walked Them', 'Something Left at the Verge for Whoever Needed It'], xp: 20100, g: 12060, dg: 'impossible' },
+    { n: 'A Ferry With No Fare', lv: 1270, elem: 'none', d: "The ferrymen here never charged anyone. They only asked that you tell them, honestly, where you were headed, and then rowed as if that were payment enough.", en: ['A Ferryman, Rowing Out of Habit', 'Something That Remembered Every Passenger', 'The Far Bank, Taking Its Time Arriving'], loot: ['An Oar Polished by Honest Work', 'Proof Some Debts Are Paid in Company', 'Something Rowed Across and Never Asked For Back'], xp: 20300, g: 12180, dg: 'impossible' },
+    { n: 'The Inn at the End of Every Argument', lv: 1280, elem: 'none', d: "A warm hearth for anyone whose quarrel ran out of road. The innkeepers are old, unhurried, and extremely good at saying nothing until you have said it yourself.", en: ['An Innkeeper Spirit, Refilling a Cup Nobody Ordered', 'Something That Overheard Every Quarrel and Kept None', 'The Hearth, Keeping Its Own Counsel'], loot: ['A Cup Refilled Before It Was Empty', 'Proof Some Arguments Only Needed a Chair', 'Something Warm Left on the Table'], xp: 20500, g: 12300, dg: 'impossible' },
+    { n: 'Where Strangers Shared Their Fire', lv: 1290, elem: 'none', d: "Campfire rings, hundreds of them, each left by travelers who had nothing in common except the cold. The embers are still faintly warm.", en: ['A Fire Spirit, Glad of the Company', 'Something That Kept Embers for Strangers', 'The Ring of Stones That Remembered Every Circle'], loot: ['An Ember That Never Quite Went Out', 'Proof Cold Is Easier Shared', 'Something Kept Warm for Whoever Came Next'], xp: 20700, g: 12420, dg: 'impossible' },
+    { n: 'The Bridge That Waited for a Crossing', lv: 1300, elem: 'none', d: "It was built for a crossing that never came, and it has been quietly ready ever since. Everything that lives here treats the waiting as its own kind of job.", en: ['A Bridge-Warden, Patient Past All Reason', 'Something That Held Weight It Was Never Given', 'The Span, Quietly Hoping to Be Used'], loot: ['A Plank Still True After All This Waiting', 'Proof Readiness Counts Even Unused', 'Something Built Well for a Day That Came Late'], xp: 20900, g: 12540, dg: 'impossible' },
+    { n: 'Mile Markers Nobody Counted', lv: 1310, elem: 'none', d: "The stones here count distances to places no one remembers. The spirits that tend them are not sure whether they are counting down, or up, or just counting.", en: ['A Counting Stone, Mid-Number', 'Something That Lost Track and Kept Going', 'The Mile That Was Always One More'], loot: ['A Number Carved and Then Forgotten', 'Proof Distance Is Mostly a Story', 'Something Counted Kindly, Not Exactly'], xp: 21100, g: 12660, dg: 'impossible' },
+    { n: 'The Market That Only Trades in Favors', lv: 1320, elem: 'none', d: "Stalls with no prices. Everything here changes hands for a favor owed, remembered, or forgiven, and the bookkeeping is astonishingly fair.", en: ['A Stallkeeper, Entirely Unbothered by Coin', 'Something That Remembered Every Favor Owed', 'The Ledger, Balanced to the Last Kindness'], loot: ['A Favor, Handed Over Without Fuss', 'Proof Trust Is the Oldest Currency', 'Something Owed That Nobody Wanted Repaid'], xp: 21300, g: 12780, dg: 'impossible' },
+    { n: 'Where the Lost Were Quietly Pointed Home', lv: 1330, elem: 'none', d: "Signposts here do not name places. They say things like 'this way, and mind the step', and every one of them has gotten someone home.", en: ['A Signpost, Pointing With Real Conviction', 'Something That Walked Strangers to Their Doors', 'The Path That Always Knew the Way Back'], loot: ['A Hand-Drawn Map, Smudged and Correct', 'Proof Someone Was Always Willing to Point', 'Something Offered Without Being Asked'], xp: 21500, g: 12900, dg: 'impossible' },
+    { n: 'The Crossroads That Kept Every Choice', lv: 1340, elem: 'none', d: "Every road not taken ends here, patient, a little wistful, and entirely unresentful. They are not regrets so much as keepsakes.", en: ['A Might-Have-Been, Quite at Peace', 'Something Made of Every Other Way It Could Have Gone', 'The Fork That Never Chose Against Anyone'], loot: ['A Road Not Taken, Folded Neatly', 'Proof Other Paths Are Not Failures', 'Something Kept for Whoever Wondered'], xp: 21700, g: 13020, dg: 'impossible' },
+    { n: 'A Lantern for Whoever Comes Last', lv: 1350, elem: 'none', d: "Somebody always walks at the back. The lanterns here are lit for them: small, steady, and left on long after the rest of the party has gone ahead.", en: ['A Lantern-Keeper, Quietly Waiting', 'Something That Never Left Anyone in the Dark', 'The Last Light on the Road, Still On'], loot: ['A Lantern Trimmed and Ready', 'Proof Nobody Walks Last Alone Here', 'Something Lit Just for the Straggler'], xp: 21900, g: 13140, dg: 'impossible' },
+    { n: 'The Long Shadow of Everyone Who Walked Here', lv: 1360, elem: 'none', d: "The road has a memory of its travelers, and the memory is not heavy. It is more like company: a long, kind shadow stretching ahead of you.", en: ['A Shade of a Traveler, Walking Alongside', 'Something Made of Footsteps and Good Intentions', 'The Shadow That Kept Pace Without Pressing'], loot: ['A Footprint That Was Not Yours but Fit', 'Proof You Were Never the First to Walk This', 'Something Left Behind for the Next in Line'], xp: 22100, g: 13260, dg: 'impossible' },
+    { n: 'The Gate That Was Never Locked', lv: 1370, elem: 'none', d: "It stands wide open and always has. The guardians here exist only to make sure nobody mistakes an open gate for an empty one.", en: ['A Gatekeeper, Holding Nothing Shut', 'Something That Greeted Every Arrival the Same', 'The Hinge That Never Once Complained'], loot: ['A Key That Opened Nothing, Kept Anyway', 'Proof the Welcome Was Always the Point', 'Something Hung on the Gate for Luck'], xp: 22300, g: 13380, dg: 'impossible' },
+    { n: 'The Road, Walked to Its Own End', lv: 1380, elem: 'none', d: "At last the road runs out, not at a wall but at a stillness, as if it had simply finished what it was for. Whatever waits here is the road itself, at rest.", en: ['The Road, Resting at Last', 'Something Older Than Every Traveler It Ever Carried', 'The End of the Way, Unbothered by Arriving'], loot: ['A Road, Finally Allowed to Stop', 'Proof Paths Are Allowed to Be Finished', 'The Last Mile, Walked Without Hurry'], xp: 22500, g: 13500, dg: 'impossible' },
+    { n: 'Fields Left to Rest', lv: 1390, elem: 'none', d: "Nothing here is being grown for anyone. The fields lie fallow on purpose, and the things that live in them are very good at doing absolutely nothing well.", en: ['A Field Spirit, Content to Lie Fallow', 'Something That Remembered How to Rest', 'The Furrow, Taking the Year Off'], loot: ['A Seed Left Alone to Wait', 'Proof Resting Is Part of Growing', 'Something Earned by Not Trying'], xp: 22700, g: 13620, dg: 'impossible' },
+    { n: 'The Slow River That Asked for Nothing', lv: 1400, elem: 'none', d: "It moves at the exact speed it prefers. The creatures along its banks have stopped measuring anything against it.", en: ['A River Spirit, Unhurried by Design', 'Something That Drifted and Called It Enough', 'The Current, Mild to the Point of Kindness'], loot: ['Water That Never Once Rushed', 'Proof Slowness Can Be a Strength', 'Something Carried Gently Downstream'], xp: 22900, g: 13740, dg: 'impossible' },
+    { n: 'A House With the Door Left Open', lv: 1410, elem: 'none', d: "No one lives here and everyone is welcome. The house has kept every room ready, which is its way of saying it missed you before you arrived.", en: ['A Housekeeper Spirit, Dusting for Nobody', 'Something That Kept the Rooms Ready', 'The Open Door, Not Waiting Exactly, Just Open'], loot: ['A Doormat Worn From Welcoming', 'Proof Home Is Mostly a Door Left Ajar', 'Something Warm Waiting in the Kitchen'], xp: 23100, g: 13860, dg: 'impossible' },
+    { n: 'Where the Grinding Wheel Finally Stopped', lv: 1420, elem: 'none', d: "A great mill, silent at last. The things that tended it are not sad about the quiet. They are, if anything, relieved.", en: ['A Miller Spirit, Hands Finally Idle', 'Something That Ground Grain for Ages and Stopped', 'The Wheel, Resting Mid-Turn'], loot: ['A Handful of Flour, Last of the Last Batch', 'Proof Even the Work Is Allowed to End', 'Something Set Down After a Long Day'], xp: 23300, g: 13980, dg: 'impossible' },
+    { n: 'Orchards That Fruit on Their Own Time', lv: 1430, elem: 'none', d: "The trees here refuse to be hurried. The fruit comes when it comes, and every year it is a little sweeter for the wait.", en: ['An Orchard Spirit, Pleased to Wait', 'Something That Ripened on Its Own Schedule', 'The Branch, Heavy With Patience'], loot: ['A Fruit Picked at Exactly the Right Moment', 'Proof the Wait Improves the Harvest', 'Something Sweet That Could Not Be Rushed'], xp: 23500, g: 14100, dg: 'impossible' },
+    { n: 'The Long Afternoon', lv: 1440, elem: 'none', d: "It is always about three o'clock here. Light slants, dust hangs, and nothing needs doing, ever, for as far as you can see.", en: ['A Drowsy Presence, Stretched Out in the Sun', 'Something That Napped Through the Centuries', 'The Hour That Never Moved Along'], loot: ['A Slice of Sun, Kept in a Jar', 'Proof Afternoons Can Last as Long as You Need', 'Something Slow and Golden'], xp: 23700, g: 14220, dg: 'impossible' },
+    { n: 'Voices Heard From Home, Faintly', lv: 1450, elem: 'none', d: "Somewhere beyond the hills, people are talking. You cannot make out the words, only the tone, and the tone is enough to make you homesick and glad at once.", en: ['An Echo of a Kitchen, Murmuring', 'Something That Carried Voices Across Great Distance', 'The Hum of Home, Heard Through Distance'], loot: ['A Voice, Half Remembered and Entirely Kind', 'Proof Distance Does Not Erase Being Missed', 'Something Murmured Just Out of Reach'], xp: 23900, g: 14340, dg: 'impossible' },
+    { n: 'The Hearth Kept Warm in Absence', lv: 1460, elem: 'none', d: "Somebody keeps a fire going for someone who has not come back yet. The fire has no idea how long it has been, only that it must not go out.", en: ['A Hearth-Keeper, Faithful to the Embers', 'Something That Fed the Fire Without Being Asked', 'The Flame That Never Gave Up Waiting'], loot: ['A Log, Laid on at Just the Right Time', 'Proof Someone Kept the Light On', 'Something Warm Left Burning for You'], xp: 24100, g: 14460, dg: 'impossible' },
+    { n: 'What Was Always Waiting at the Table', lv: 1470, elem: 'none', d: "A place is set, plate and cup, for someone expected. The things here treat the empty seat with the same dignity as a full one.", en: ['A Table-Setter, Smoothing the Cloth', 'Something That Kept a Seat Warm', 'The Empty Chair, Quietly Honored'], loot: ['A Plate, Clean and Ready', 'Proof Being Expected Is Its Own Gift', 'Something Saved for Whoever Arrived Last'], xp: 24300, g: 14580, dg: 'impossible' },
+    { n: 'The Last Quiet Hill Before Anything', lv: 1480, elem: 'none', d: "From here you can see the whole road behind you, small and complete. The hill asks nothing except that you look.", en: ['A Hill-Watcher, Content With the View', 'Something That Held the Whole Road in Sight', 'The Summit That Wanted Only to Be Looked From'], loot: ['A View, Long and Unhurried', 'Proof the Distance Was Worth Walking', 'Something Seen Properly for the First Time'], xp: 24500, g: 14700, dg: 'impossible' },
+    { n: 'A Sky Without a Single Demand', lv: 1490, elem: 'none', d: "Wide, clear, and entirely uninterested in your progress. Everything under it has the loose, easy posture of a thing with nowhere to be.", en: ['A Cloud-Keeper, Drifting Nowhere in Particular', 'Something That Asked Nothing of the Day', 'The Open Sky, Gently Indifferent'], loot: ['A Cloud, Borrowed for an Hour', 'Proof Some Skies Just Let You Be', 'Something Light That Needed No Reason'], xp: 24700, g: 14820, dg: 'impossible' },
+    { n: 'The Thing That Was Always Waiting at the End', lv: 1500, elem: 'none', d: "It is not a monster or a guardian. It is the place the whole road was walking toward, and it is very, very good at being a place to stop.", en: ['The Rest That Was Always Coming', 'Something Gentler Than Every Road That Led Here', 'The End, Entirely Without Menace'], loot: ['A Rest, Finally Allowed', 'Proof the Road Was Always Meant to End Somewhere Kind', 'The Last Thing This Long Journey Ever Asked of You'], xp: 24900, g: 14940, dg: 'impossible' },
     // === VOYAGE: SEA EXPLORATION ZONES ===
     // Not part of World 6's own progression sequence — reachable only through the
     // Voyage screen's Explore action, not normal zone navigation. Fills the third
@@ -1962,6 +1991,12 @@ const G = {
     { n: 'What Patience Alone Actually Earns', zone: 'What Ascension Actually Looks Like', hp: 5350000, mhp: 5350000, atk: 8650, def: 5150, xp: 2300000, g: 1500000,
       mechanic: 'phase', phases: 4, currentPhase: 1, phaseHp: 1337500,
       desc: "It does not fight the way anything else in this world fights \u2014 no hunger, no interrupted passage, no borrowed power. Just centuries of patience, finally complete, entirely unbothered by whether you understand yet that the whole point was never the fighting at all." },
+    { n: 'What the Road Becomes When It Is Done', zone: 'The Road, Walked to Its Own End', hp: 5600000, mhp: 5600000, atk: 8900, def: 5300, xp: 2430000, g: 1570000,
+      mechanic: 'phase', phases: 4, currentPhase: 1, phaseHp: 1400000,
+      desc: "It does not block the way. It simply is the way, finished, and it asks only that you stand on it a moment before going on." },
+    { n: 'What the Quiet Was For', zone: 'The Thing That Was Always Waiting at the End', hp: 5850000, mhp: 5850000, atk: 9150, def: 5450, xp: 2560000, g: 1640000,
+      mechanic: 'phase', phases: 4, currentPhase: 1, phaseHp: 1462500,
+      desc: "It is not hostile and never was. It has been waiting a very long time to be taken up, and it has no idea how to ask except by being exactly what you needed all along." },
     // The Endless Thinning's own boss — every zone boss above it is a fixed stat
     // block, calibrated once and left to eventually fall behind the same way regular
     // monsters used to. This one carries no hp/atk/def/xp/g of its own at all:
@@ -7272,6 +7307,188 @@ storyJournal: {
           { speaker: 'Kai', text: '"Home," Kai mumbles into your shoulder, half asleep, and Renn, standing nearby, laughs once, softly, the way he does when he has been proven right about something small.' },
           { speaker: 'Narrator', text: 'There will be another climb after this one. That used to feel like a threat. It does not anymore. You turn, with everyone you came with, and start back down at your own pace.' }
         ]
+      },{
+        id: 'journal_243',
+        title: 'The Road After the Climb',
+        chapter: 243,
+        unlockType: 'level',
+        unlockAt: 1260,
+        icon: '🛤️',
+        summary: 'After the peak, the road is just a road, and nobody quite knows how to walk it.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The ground levels out. For the first time in a very long while, nothing is rising in front of you, and the quiet has a strange weight of its own.' },
+          { speaker: 'Aisyah', text: '"It is flat," Aisyah says, suspicious of it. "Where is the part where it gets harder?"' },
+          { speaker: 'Renn', text: '"I think this is the part where it does not," Renn says, writing it down with some surprise. "The records never mention what happens after the climb. I suspect nobody stayed to look."' },
+          { speaker: 'San', text: '"Then we look," you say, and take the first easy step in a long time.' }
+        ]
+      },{
+        id: 'journal_244',
+        title: 'A Ferry With No Fare',
+        chapter: 244,
+        unlockType: 'level',
+        unlockAt: 1280,
+        icon: '⛴️',
+        summary: 'The ferryman asks only where you are going, and rows as if the answer were the whole fare.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The ferryman does not name a price. He only asks, mildly, where you are headed, and waits for a real answer.' },
+          { speaker: 'Mezstorm', text: '"Home," Mezstorm says, before she can stop herself, and then looks startled that it came out first.' },
+          { speaker: 'Eliz', text: '"That will do," the ferryman says, and rows, and the far bank takes a long time arriving in the way good conversations do.' },
+          { speaker: 'Kai', text: '"He liked that one," Kai whispers into San\u2019s shoulder, certain of it, and you realize he is right.' }
+        ]
+      },{
+        id: 'journal_245',
+        title: 'The Inn at the End of Every Argument',
+        chapter: 245,
+        unlockType: 'level',
+        unlockAt: 1300,
+        icon: '🏮',
+        summary: 'A warm hearth for anyone whose quarrel ran out of road.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The inn has no sign and no keeper you can find, only a hearth, a long table, and chairs enough for everyone who ever stopped arguing.' },
+          { speaker: 'Aisyah', text: '"I am not tired," Aisyah says, and sits down anyway, and is asleep before the soup arrives.' },
+          { speaker: 'Mezstorm', text: '"Leave her," Mezstorm says softly, pulling a blanket over her sister, and for once nobody turns it into a competition.' },
+          { speaker: 'San', text: 'You eat slowly, listening to the fire, and the road ahead feels, for one evening, entirely optional.' }
+        ]
+      },{
+        id: 'journal_246',
+        title: 'The Bridge That Waited',
+        chapter: 246,
+        unlockType: 'level',
+        unlockAt: 1320,
+        icon: '🌉',
+        summary: 'The bridge was built for a crossing that never came, and it has been quietly ready ever since.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The bridge is perfect. Not a plank out of place, not a rope frayed, and not a single footprint on it anywhere.' },
+          { speaker: 'Renn', text: '"Built for someone," Renn says, running a hand along the rail. "And kept ready for a very long time anyway. That is either foolish or the most faithful thing I have ever seen."' },
+          { speaker: 'Eliz', text: '"Those are not different things," Eliz says, and steps onto it first.' },
+          { speaker: 'Narrator', text: 'It holds, of course. It has been waiting its whole life to be used, and it carries you across as gently as a thing can.' }
+        ]
+      },{
+        id: 'journal_247',
+        title: 'The Market of Favors',
+        chapter: 247,
+        unlockType: 'level',
+        unlockAt: 1340,
+        icon: '🏪',
+        summary: 'A market with no prices, run entirely on what everyone owes everyone.',
+        scenes: [
+          { speaker: 'Narrator', text: 'Stalls stretch down the street, laden with goods and entirely without prices. Everything here is traded for favors, owed, remembered, or forgiven.' },
+          { speaker: 'Aisyah', text: '"This is the worst business model I have ever seen," Aisyah says, deeply impressed. "Nobody is cheating. How is nobody cheating?"' },
+          { speaker: 'Varel', text: '"Because everyone remembers," Varel says, reading a ledger that balances to the last kindness. "It is not a market. It is a very long friendship."' },
+          { speaker: 'San', text: 'You leave with more than you came with, and you are almost certain you owe someone something, and for once that feels good.' }
+        ]
+      },{
+        id: 'journal_248',
+        title: 'Where the Lost Were Pointed Home',
+        chapter: 248,
+        unlockType: 'level',
+        unlockAt: 1360,
+        icon: '🪧',
+        summary: 'Every signpost here has gotten someone home.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The signposts here do not name places. They say things like \u2018this way, and mind the step\u2019, and every one of them has a long record of getting people home.' },
+          { speaker: 'Kai', text: '"This way," Kai says, pointing, with the particular certainty of someone who has never once been wrong about a direction.' },
+          { speaker: 'Renn', text: '"He has been right every time," Renn mutters, checking his own map against the child\u2019s finger. "I have stopped being surprised."' },
+          { speaker: 'San', text: 'You follow, because the little one asked, and because somewhere past the next signpost is a gentler version of the road than the one you expected.' }
+        ]
+      },{
+        id: 'journal_249',
+        title: 'What the Road Becomes When It Is Done',
+        chapter: 249,
+        unlockType: 'boss',
+        unlockAt: 'What the Road Becomes When It Is Done',
+        icon: '🏁',
+        summary: 'The road does not fight. It finishes, and asks you to stand on it a moment.',
+        scenes: [
+          { speaker: 'Narrator', text: 'It does not fall so much as settle, the way a long road does at the end of a long day. The ground beneath it goes quiet.' },
+          { speaker: 'Aisyah', text: '"That was it?" Aisyah asks, not quite disappointed. "A road, ending?"' },
+          { speaker: 'San', text: '"I think it was tired," you say, quietly. "I think it carried everyone it could, and now it is allowed to stop."' },
+          { speaker: 'Narrator', text: 'There is no fanfare. You stand on the end of the road for a minute, because it asked, and then you walk on into the country that waits beyond it.' }
+        ]
+      },{
+        id: 'journal_250',
+        title: 'Fields Left to Rest',
+        chapter: 250,
+        unlockType: 'level',
+        unlockAt: 1400,
+        icon: '🌾',
+        summary: 'Nothing here is being grown for anyone. That is the whole point.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The fields are empty on purpose. No crop, no furrow, only grass and the slow, easy business of a field doing nothing.' },
+          { speaker: 'Mezstorm', text: '"I keep wanting to fix something," Mezstorm admits, hands flexing at her sides. "Plant something. Do something."' },
+          { speaker: 'Eliz', text: '"You could try not," Eliz says, gently. "It is harder than it looks, and entirely allowed."' },
+          { speaker: 'San', text: 'You sit in the grass, and nothing happens, and it is one of the better afternoons of the entire journey.' }
+        ]
+      },{
+        id: 'journal_251',
+        title: 'A House With the Door Left Open',
+        chapter: 251,
+        unlockType: 'level',
+        unlockAt: 1420,
+        icon: '🏡',
+        summary: 'Nobody lives here, and everyone is welcome.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The door stands open. Every room is ready. The bread on the table is not quite warm but not quite cold, as if the house has been guessing at when you would arrive.' },
+          { speaker: 'Kai', text: '"Mama," Kai says, very quietly, and walks straight into the kitchen like he has lived there his entire life.' },
+          { speaker: 'Renn', text: '"It missed us," Renn says, with the careful expression of a man who does not usually say such things. "I know that is not how houses work. I am saying it anyway."' },
+          { speaker: 'San', text: 'You close the door behind you, then open it again, because it seemed rude not to leave it the way you found it.' }
+        ]
+      },{
+        id: 'journal_252',
+        title: 'The Wheel That Finally Stopped',
+        chapter: 252,
+        unlockType: 'level',
+        unlockAt: 1440,
+        icon: '⚙️',
+        summary: 'The mill is silent at last, and its keepers are relieved, not sad.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The great wheel stands still in the water. The mill has not turned for a very long time, and nothing about it looks like loss.' },
+          { speaker: 'Aisyah', text: '"Hard to imagine a thing that big finally stopping," Aisyah says, running a hand down the worn rim. "I would have thought it would mind."' },
+          { speaker: 'Mezstorm', text: '"It earned it," Mezstorm says, almost to herself. "Everything that works that long earns a stop."' },
+          { speaker: 'San', text: 'You think about how long you have been turning, and for once the thought does not come with a deadline.' }
+        ]
+      },{
+        id: 'journal_253',
+        title: 'Voices From Home, Faintly',
+        chapter: 253,
+        unlockType: 'level',
+        unlockAt: 1460,
+        icon: '📻',
+        summary: 'Somewhere beyond the hills, people are talking, and the tone is enough.',
+        scenes: [
+          { speaker: 'Narrator', text: 'It comes on the wind in the evenings: voices, far too faint to make out, but warm, ordinary, and unmistakably familiar.' },
+          { speaker: 'Mezstorm', text: '"That is a kitchen," Mezstorm says, very still. "That is someone arguing about the washing up. I would know that anywhere."' },
+          { speaker: 'Kai', text: '"Papa," Kai says, with great seriousness, listening to the wind. "He is fine. He says to eat."' },
+          { speaker: 'San', text: 'You do not know whether the child hears something real or something kind. You decide, privately, that it does not matter, and you eat.' }
+        ]
+      },{
+        id: 'journal_254',
+        title: 'The Hearth Kept Warm',
+        chapter: 254,
+        unlockType: 'level',
+        unlockAt: 1480,
+        icon: '🔥',
+        summary: 'Someone kept a fire burning for someone who has not come back yet.',
+        scenes: [
+          { speaker: 'Narrator', text: 'The hearth is lit. Nobody tends it, and nobody needs to. It has simply decided, long ago, that the fire must not go out.' },
+          { speaker: 'Eliz', text: '"This is how it is done," Eliz says, kneeling beside it. "Not with grand gestures. Just by never letting the fire go out."' },
+          { speaker: 'Renn', text: '"A very long way to say that someone is waiting," Renn says, his voice not entirely steady.' },
+          { speaker: 'San', text: 'You add a log, because it seemed like the thing to do, and the fire accepts it the way a patient friend accepts a late arrival.' }
+        ]
+      },{
+        id: 'journal_255',
+        title: 'What the Quiet Was For',
+        chapter: 255,
+        unlockType: 'boss',
+        unlockAt: 'What the Quiet Was For',
+        icon: '🌅',
+        summary: 'At the end, the quiet turns out to be the thing the whole road was walking toward.',
+        scenes: [
+          { speaker: 'Narrator', text: 'It is not an enemy. It never was. It is a stillness the exact shape of everything you have been carrying, and it asks you, very gently, to set it down.' },
+          { speaker: 'Aisyah', text: '"Is this where it ends?" Aisyah asks, and for once her sharpness is gone entirely.' },
+          { speaker: 'San', text: '"Not the road," you say. "Just this stretch of it. There is always another one. But this one is for resting, and I think we are allowed."' },
+          { speaker: 'Narrator', text: 'You sit down together at the end of the long, long way, and nobody checks how far there is left to go.' }
+        ]
       }
     ]
   },
@@ -8947,6 +9164,82 @@ const ENEMY_REGISTRY = {
   'The Completed Cultivation, Patient to the End': { zoneLv: 1250, template: 'elite', elem: 'none' },
   'Something Older Than Every Shortcut It Has Ever Watched Fail': { zoneLv: 1250, template: 'tank', elem: 'none' },
   'The Peak That Was Always Reachable, Just Never Quickly': { zoneLv: 1250, template: 'brute', elem: 'none' },
+  // World 13: The Hollow Road (Lv1260-1380) and World 14: The Quiet Country (Lv1390-1500).
+  'A Waymarker Spirit, Still Pointing': { zoneLv: 1260, template: 'elite', elem: 'none' },
+  'Something That Swept the Road for Centuries': { zoneLv: 1260, template: 'tank', elem: 'none' },
+  'The Road Itself, Mildly Curious About You': { zoneLv: 1260, template: 'brute', elem: 'none' },
+  'A Ferryman, Rowing Out of Habit': { zoneLv: 1270, template: 'tank', elem: 'none' },
+  'Something That Remembered Every Passenger': { zoneLv: 1270, template: 'brute', elem: 'none' },
+  'The Far Bank, Taking Its Time Arriving': { zoneLv: 1270, template: 'striker', elem: 'none' },
+  'An Innkeeper Spirit, Refilling a Cup Nobody Ordered': { zoneLv: 1280, template: 'brute', elem: 'none' },
+  'Something That Overheard Every Quarrel and Kept None': { zoneLv: 1280, template: 'striker', elem: 'none' },
+  'The Hearth, Keeping Its Own Counsel': { zoneLv: 1280, template: 'balanced', elem: 'none' },
+  'A Fire Spirit, Glad of the Company': { zoneLv: 1290, template: 'striker', elem: 'none' },
+  'Something That Kept Embers for Strangers': { zoneLv: 1290, template: 'balanced', elem: 'none' },
+  'The Ring of Stones That Remembered Every Circle': { zoneLv: 1290, template: 'elite', elem: 'none' },
+  'A Bridge-Warden, Patient Past All Reason': { zoneLv: 1300, template: 'balanced', elem: 'none' },
+  'Something That Held Weight It Was Never Given': { zoneLv: 1300, template: 'elite', elem: 'none' },
+  'The Span, Quietly Hoping to Be Used': { zoneLv: 1300, template: 'tank', elem: 'none' },
+  'A Counting Stone, Mid-Number': { zoneLv: 1310, template: 'elite', elem: 'none' },
+  'Something That Lost Track and Kept Going': { zoneLv: 1310, template: 'tank', elem: 'none' },
+  'The Mile That Was Always One More': { zoneLv: 1310, template: 'brute', elem: 'none' },
+  'A Stallkeeper, Entirely Unbothered by Coin': { zoneLv: 1320, template: 'tank', elem: 'none' },
+  'Something That Remembered Every Favor Owed': { zoneLv: 1320, template: 'brute', elem: 'none' },
+  'The Ledger, Balanced to the Last Kindness': { zoneLv: 1320, template: 'striker', elem: 'none' },
+  'A Signpost, Pointing With Real Conviction': { zoneLv: 1330, template: 'brute', elem: 'none' },
+  'Something That Walked Strangers to Their Doors': { zoneLv: 1330, template: 'striker', elem: 'none' },
+  'The Path That Always Knew the Way Back': { zoneLv: 1330, template: 'balanced', elem: 'none' },
+  'A Might-Have-Been, Quite at Peace': { zoneLv: 1340, template: 'striker', elem: 'none' },
+  'Something Made of Every Other Way It Could Have Gone': { zoneLv: 1340, template: 'balanced', elem: 'none' },
+  'The Fork That Never Chose Against Anyone': { zoneLv: 1340, template: 'elite', elem: 'none' },
+  'A Lantern-Keeper, Quietly Waiting': { zoneLv: 1350, template: 'balanced', elem: 'none' },
+  'Something That Never Left Anyone in the Dark': { zoneLv: 1350, template: 'elite', elem: 'none' },
+  'The Last Light on the Road, Still On': { zoneLv: 1350, template: 'tank', elem: 'none' },
+  'A Shade of a Traveler, Walking Alongside': { zoneLv: 1360, template: 'elite', elem: 'none' },
+  'Something Made of Footsteps and Good Intentions': { zoneLv: 1360, template: 'tank', elem: 'none' },
+  'The Shadow That Kept Pace Without Pressing': { zoneLv: 1360, template: 'brute', elem: 'none' },
+  'A Gatekeeper, Holding Nothing Shut': { zoneLv: 1370, template: 'tank', elem: 'none' },
+  'Something That Greeted Every Arrival the Same': { zoneLv: 1370, template: 'brute', elem: 'none' },
+  'The Hinge That Never Once Complained': { zoneLv: 1370, template: 'striker', elem: 'none' },
+  'The Road, Resting at Last': { zoneLv: 1380, template: 'brute', elem: 'none' },
+  'Something Older Than Every Traveler It Ever Carried': { zoneLv: 1380, template: 'striker', elem: 'none' },
+  'The End of the Way, Unbothered by Arriving': { zoneLv: 1380, template: 'balanced', elem: 'none' },
+  'A Field Spirit, Content to Lie Fallow': { zoneLv: 1390, template: 'striker', elem: 'none' },
+  'Something That Remembered How to Rest': { zoneLv: 1390, template: 'balanced', elem: 'none' },
+  'The Furrow, Taking the Year Off': { zoneLv: 1390, template: 'elite', elem: 'none' },
+  'A River Spirit, Unhurried by Design': { zoneLv: 1400, template: 'balanced', elem: 'none' },
+  'Something That Drifted and Called It Enough': { zoneLv: 1400, template: 'elite', elem: 'none' },
+  'The Current, Mild to the Point of Kindness': { zoneLv: 1400, template: 'tank', elem: 'none' },
+  'A Housekeeper Spirit, Dusting for Nobody': { zoneLv: 1410, template: 'elite', elem: 'none' },
+  'Something That Kept the Rooms Ready': { zoneLv: 1410, template: 'tank', elem: 'none' },
+  'The Open Door, Not Waiting Exactly, Just Open': { zoneLv: 1410, template: 'brute', elem: 'none' },
+  'A Miller Spirit, Hands Finally Idle': { zoneLv: 1420, template: 'tank', elem: 'none' },
+  'Something That Ground Grain for Ages and Stopped': { zoneLv: 1420, template: 'brute', elem: 'none' },
+  'The Wheel, Resting Mid-Turn': { zoneLv: 1420, template: 'striker', elem: 'none' },
+  'An Orchard Spirit, Pleased to Wait': { zoneLv: 1430, template: 'brute', elem: 'none' },
+  'Something That Ripened on Its Own Schedule': { zoneLv: 1430, template: 'striker', elem: 'none' },
+  'The Branch, Heavy With Patience': { zoneLv: 1430, template: 'balanced', elem: 'none' },
+  'A Drowsy Presence, Stretched Out in the Sun': { zoneLv: 1440, template: 'striker', elem: 'none' },
+  'Something That Napped Through the Centuries': { zoneLv: 1440, template: 'balanced', elem: 'none' },
+  'The Hour That Never Moved Along': { zoneLv: 1440, template: 'elite', elem: 'none' },
+  'An Echo of a Kitchen, Murmuring': { zoneLv: 1450, template: 'balanced', elem: 'none' },
+  'Something That Carried Voices Across Great Distance': { zoneLv: 1450, template: 'elite', elem: 'none' },
+  'The Hum of Home, Heard Through Distance': { zoneLv: 1450, template: 'tank', elem: 'none' },
+  'A Hearth-Keeper, Faithful to the Embers': { zoneLv: 1460, template: 'elite', elem: 'none' },
+  'Something That Fed the Fire Without Being Asked': { zoneLv: 1460, template: 'tank', elem: 'none' },
+  'The Flame That Never Gave Up Waiting': { zoneLv: 1460, template: 'brute', elem: 'none' },
+  'A Table-Setter, Smoothing the Cloth': { zoneLv: 1470, template: 'tank', elem: 'none' },
+  'Something That Kept a Seat Warm': { zoneLv: 1470, template: 'brute', elem: 'none' },
+  'The Empty Chair, Quietly Honored': { zoneLv: 1470, template: 'striker', elem: 'none' },
+  'A Hill-Watcher, Content With the View': { zoneLv: 1480, template: 'brute', elem: 'none' },
+  'Something That Held the Whole Road in Sight': { zoneLv: 1480, template: 'striker', elem: 'none' },
+  'The Summit That Wanted Only to Be Looked From': { zoneLv: 1480, template: 'balanced', elem: 'none' },
+  'A Cloud-Keeper, Drifting Nowhere in Particular': { zoneLv: 1490, template: 'striker', elem: 'none' },
+  'Something That Asked Nothing of the Day': { zoneLv: 1490, template: 'balanced', elem: 'none' },
+  'The Open Sky, Gently Indifferent': { zoneLv: 1490, template: 'elite', elem: 'none' },
+  'The Rest That Was Always Coming': { zoneLv: 1500, template: 'balanced', elem: 'none' },
+  'Something Gentler Than Every Road That Led Here': { zoneLv: 1500, template: 'elite', elem: 'none' },
+  'The End, Entirely Without Menace': { zoneLv: 1500, template: 'tank', elem: 'none' },
   // World 11: The World That Came Before the Rest (Lv1060-1150). Templates lean heavy
   // across the board — giants are the least "clever" archetype so far, mostly brute/
   // tank, with elite reserved for the more deliberate ones (architects, storm-callers).
@@ -12065,7 +12358,7 @@ const UNLOCK_REGIONS = [
   { lvl: 30,   label: 'The Aftermath Roads' },  { lvl: 56,   label: 'The Verdant Reach' },
   { lvl: 201,  label: 'The Fractured Worlds' }, { lvl: 361,  label: 'Beyond the Roads' },
   { lvl: 491,  label: 'The Library & Beyond' }, { lvl: 701,  label: 'The Unfinished Endings' },
-  { lvl: 1001, label: 'The Last Ascent' }
+  { lvl: 1001, label: 'The Last Ascent' }, { lvl: 1260, label: 'The Hollow Road' }, { lvl: 1390, label: 'The Quiet Country' }
 ];
 let _newZoneNames = []; // this session, cleared once Explore is opened
 
@@ -25265,7 +25558,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-05.250';
+const BUILD_ID = '2026-12-13.251';
 // =========================
 
 
