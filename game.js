@@ -7823,6 +7823,7 @@ storyJournal: {
   // faster with a stronger/more diverse squad). Squads aren't limited: send as many as
   // you have free members for. What gates repeat use is a 2 hour rest per member after
   // collecting, so rotate to a different squad (no member can be in two).
+  autoElixir: false, // drink a spare growth elixir automatically when the running one is about to end
   rested: { mins: 0, last: 0 }, // rested XP: minutes of double XP stored up while away
   speedGrind: { day: -1, usedMin: 0 }, // fast-forward minutes spent today, see SPEED_GRIND_DAILY_MIN
   guildBountyMission: { missions: [], memberCooldowns: {}, selectedMembers: [], lifetimeCompleted: 0 }, // any number of squads out at once; each member rests 2h after collecting
@@ -12008,6 +12009,7 @@ function storyPopupTick() {
     unlockTipWatch();
     elixirWarnWatch();
     restedTick();
+    autoElixirWatch();
     beatTick();
     if (_storyPopupQueue.length && isStoryPopupsEnabled() && storyPopupSafeNow()) {
       const qid = _storyPopupQueue.shift();
@@ -12651,6 +12653,7 @@ function rTodayTodoPanel() {
   let h = '<div class="panel' + (items.length ? ' panel-gold' : '') + '">';
   h += '<div class="panel-title" style="' + (items.length ? 'color:var(--gold);' : '') + 'margin-bottom:6px;">✅ To Do Today</div>';
   if (isRestedActive()) h += '<div class="btn-hint" style="margin:-2px 0 8px;text-align:center;color:var(--gold);">😴 Rested: ' + Math.ceil(G.rested.mins) + ' min of double XP stored. Fight or go AFK to use it.</div>';
+  if (G.expBooster && G.expBooster.expiresAt > Date.now() || G.autoElixir) h += autoElixirButtonHtml();
   const chores = getChoresPlan();
   if (chores.length) h += '<button onclick="doTodayChores()" class="abtn" style="width:100%;margin-bottom:8px;">✨ Do today\'s chores</button><div class="btn-hint" style="margin:-2px 0 8px;text-align:center;">Will: ' + chores.join(', ') + '</div>';
   if (!items.length) {
@@ -23239,8 +23242,9 @@ function toggleAutoNext() {
 // obvious at a glance whether the potion needs refreshing before it lapses, rather
 // than only finding out mid-session once the boosted numbers quietly stop being boosted.
 function afkXpBoosterHtml() {
+  const autoBtn = autoElixirButtonHtml();
   const restedLine = isRestedActive() ? '<div style="text-align:center;font-size:11px;color:var(--gold);margin-bottom:6px;">😴 Rested: double XP for ' + Math.ceil(G.rested.mins) + ' more min of fighting</div>' : '';
-  return restedLine + afkXpBoosterInnerHtml();
+  return restedLine + afkXpBoosterInnerHtml() + autoBtn;
 }
 function afkXpBoosterInnerHtml() {
   const active = G.expBooster && G.expBooster.expiresAt > Date.now();
@@ -23277,6 +23281,19 @@ function pickRefreshElixir() {
   return mine[0];
 }
 function fmtElixirMins(m) { return m >= 60 ? (m % 60 ? (m / 60).toFixed(1) : m / 60) + 'h' : m + 'm'; }
+function toggleAutoElixir() { G.autoElixir = !G.autoElixir; showToast(G.autoElixir ? '⚡ Auto-refresh on: a spare elixir is used when the boost is about to end' : 'Auto-refresh off', 'gold'); render(); }
+function autoElixirButtonHtml() {
+  return '<div style="text-align:center;margin:-6px 0 10px;"><button onclick="toggleAutoElixir()" class="btn-outline-ghost" style="width:auto;margin:0;padding:4px 10px;font-size:11px;">⚡ Auto-refresh elixir: ' + (G.autoElixir ? 'ON' : 'OFF') + '</button></div>';
+}
+// Runs from the 1.5s watch tick: once the running elixir is inside the refresh window and
+// there is a spare one, drink it so a long AFK stretch never drops the boost.
+function autoElixirWatch() {
+  if (!G.autoElixir || !elixirInRefreshWindow()) return;
+  const it = pickRefreshElixir();
+  if (!it) return;
+  useI(G.p.inv.indexOf(it));
+  render();
+}
 function refreshElixirNow() {
   const it = pickRefreshElixir();
   if (!it) return;
@@ -25753,7 +25770,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-13.255';
+const BUILD_ID = '2026-12-13.256';
 // =========================
 
 
@@ -25899,6 +25916,7 @@ function saveGame() {
     guildBountyMission: G.guildBountyMission,
     speedGrind: G.speedGrind,
     rested: G.rested,
+    autoElixir: !!G.autoElixir,
     guildCafePairingsTried: G.guildCafePairingsTried,
     mercenaryBlitz: G.mercenaryBlitz,
     dragonHuntBlitz: G.dragonHuntBlitz,
@@ -26284,6 +26302,7 @@ function _loadGameInner() {
     normalizeGuildBountyMission();
     G.speedGrind = data.speedGrind || { day: -1, usedMin: 0 };
     G.rested = data.rested || { mins: 0, last: 0 };
+    G.autoElixir = !!data.autoElixir;
     if (data.lastSaveTime) addRestedFromAway((Date.now() - data.lastSaveTime) / 60000);
     G.guildCafePairingsTried = data.guildCafePairingsTried || [];
     if (data.mercenaryBlitz) G.mercenaryBlitz = data.mercenaryBlitz;
