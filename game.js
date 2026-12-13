@@ -7593,6 +7593,10 @@ storyJournal: {
     // which had no stronghold or rest site presence at all until this one.
     { id: 'higher_ground_camp', name: 'Ground That No Longer Tests You', type: 'camp', zone: 'The Higher Hunting Grounds', zoneLv: 900, desc: 'The air stops thinning the moment you actually stop needing to prove you belong here.', unlocked: false, icon: '🪽', cost: 0 },
     { id: 'higher_ground_tavern', name: "The Earned Height", type: 'tavern', zone: 'The Higher Hunting Grounds', zoneLv: 900, desc: 'Built high enough that the wyverns below have stopped considering it a landmark worth circling.', unlocked: false, icon: '🍺', cost: 75 },
+    { id: 'hollowRoad_camp', name: 'A Campfire Left Burning', type: 'camp', zone: 'The Road That Remained', zoneLv: 1260, desc: 'Somebody banked the fire before leaving, so it would still be warm for you.', unlocked: false, icon: '🛤️', cost: 0 },
+    { id: 'hollowRoad_tavern', name: 'The Inn With One More Chair', type: 'tavern', zone: 'The Road That Remained', zoneLv: 1260, desc: 'Nobody asks where you are going. They just move a chair.', unlocked: false, icon: '🍺', cost: 90 },
+    { id: 'quietCountry_camp', name: 'The Porch Light', type: 'camp', zone: 'Fields Left to Rest', zoneLv: 1390, desc: 'Left on for whoever comes by. It has been on for a very long time.', unlocked: false, icon: '🏡', cost: 0 },
+    { id: 'quietCountry_tavern', name: 'The Kitchen Table', type: 'tavern', zone: 'Fields Left to Rest', zoneLv: 1390, desc: 'A place is set. You are expected, and have been for a while.', unlocked: false, icon: '🍺', cost: 100 },
     // Phase 3 mana springs
     { id: 'ms_spring3', name: 'Infernal Mana Spring', type: 'mana_spring', zone: 'Infernal Crucible', zoneLv: 23, desc: 'A spring of liquid flame that burns cold. Each sip sears the mind with forbidden knowledge.', unlocked: false, icon: '💧', cost: 20 },
     { id: 'ms_spring4', name: 'Abyssal Mana Spring', type: 'mana_spring', zone: 'Tidal Abyss', zoneLv: 25, desc: 'Dark water that glows with inner light. Drinking it feels like drowning in stars.', unlocked: false, icon: '💧', cost: 25 },
@@ -14826,6 +14830,57 @@ const STRONGHOLDS = {
     zoneLv: 900,
     siegeEnemies: ['A Wyvern Adapted to the Thinning Air', 'A Harpy That Has Never Once Stopped Chasing', 'A Griffin Who Remembers the Original Oath', 'A Guardian of the Last Clear Air'],
     siegeReward: { xp: 520000, gold: 340000, guildRep: 1400 }
+  },
+  // World 13-14 strongholds: the road after the climb, and the quiet country at the end of it.
+  hollowRoad: {
+    name: 'The Road That Stays Open',
+    icon: '🛤️',
+    era: 'quietRoad',
+    restSiteIds: ['hollowRoad_camp', 'hollowRoad_tavern'],
+    desc: 'A stretch of the road kept open for anyone still walking it. Once claimed, the road stops asking where you are going and simply makes room.',
+    stipend: { xp: 18000, gold: 12000 },
+    tasks: [
+      { id: 'st_road_waymark', n: 'Pointing the Way', d: 'Defeat 3 Waymarker Spirits still pointing the right way (found in The Road That Remained)', t: 'kill_specific', target: 'A Waymarker Spirit, Still Pointing', c: 0, need: 3, rw: { xp: 26000, g: 17200 }, done: false, refreshDay: -1 },
+      { id: 'st_road_sweeper', n: 'What Swept the Road', d: 'Defeat 2 things that swept the road for centuries (found in The Road That Remained)', t: 'kill_specific', target: 'Something That Swept the Road for Centuries', c: 0, need: 2, rw: { xp: 27500, g: 18300 }, done: false, refreshDay: -1 },
+      { id: 'st_road_ferry', n: 'The Ferry, Still Rowing', d: 'Defeat 3 Ferrymen who row out of habit (found in A Ferry With No Fare)', t: 'kill_specific', target: 'A Ferryman, Rowing Out of Habit', c: 0, need: 3, rw: { xp: 29200, g: 19400 }, done: false, refreshDay: -1, minGuildLevel: 2 },
+      { id: 'st_road_inn', n: 'Quarrels Kept Out of the Inn', d: 'Defeat 3 Innkeeper Spirits who overheard every quarrel (found in The Inn at the End of Every Argument)', t: 'kill_specific', target: 'An Innkeeper Spirit, Refilling a Cup Nobody Ordered', c: 0, need: 3, rw: { xp: 31000, g: 20700 }, done: false, refreshDay: -1, minGuildLevel: 3 },
+      { id: 'st_road_gate', n: 'The Gate, Held Open', d: 'Defeat 4 Gatekeepers who hold nothing shut (found in The Gate That Was Never Locked)', t: 'kill_specific', target: 'A Gatekeeper, Holding Nothing Shut', c: 0, need: 4, rw: { xp: 50000, g: 33300 }, done: false, refreshDay: -1, minGuildLevel: 5 }
+    ],
+    guildHall: [
+      { level: 1, name: 'A Road, Kept Open', cost: 1100000, desc: 'Free rest and a daily stipend: the first ground in this country that simply makes room for you.' },
+      { level: 2, name: 'Waymarks, Repainted', cost: 3200000, mats: { 'A Pebble Worn Smooth by Ten Thousand Boots': 10, 'A Cup Refilled Before It Was Empty': 10 }, desc: '+50% daily stipend, and a third stronghold task becomes available.', stipendMult: 1.5 },
+      { level: 3, name: 'A Ferry That Always Comes', cost: 7500000, mats: { 'An Oar Polished by Honest Work': 12, 'An Ember That Never Quite Went Out': 10 }, desc: '+3% XP from every victory, permanently.', xpBonus: 0.03 },
+      { level: 4, name: 'An Inn With One More Chair', cost: 15500000, mats: { 'A Lantern Trimmed and Ready': 12, 'A Hand-Drawn Map, Smudged and Correct': 10 }, desc: '+5% gold from every victory, permanently.', goldBonus: 0.05 },
+      { level: 5, name: 'The Road, Held Open', cost: 34000000, mats: { 'A Key That Opened Nothing, Kept Anyway': 14, 'A Favor, Handed Over Without Fuss': 12, 'A Road Not Taken, Folded Neatly': 10 }, desc: 'Another +5% XP and +5% gold, plus resting here grants a 3-fight blessing of +10% to all stats.', xpBonus: 0.05, goldBonus: 0.05, blessing: true }
+    ],
+    zoneLv: 1260,
+    siegeEnemies: ['A Waymarker Spirit, Still Pointing', 'A Ferryman, Rowing Out of Habit', 'An Innkeeper Spirit, Refilling a Cup Nobody Ordered', 'A Gatekeeper, Holding Nothing Shut'],
+    siegeReward: { xp: 620000, gold: 410000, guildRep: 1600 }
+  },
+  quietCountry: {
+    name: 'The Door Left Open for You',
+    icon: '🏡',
+    era: 'quietRoad',
+    restSiteIds: ['quietCountry_camp', 'quietCountry_tavern'],
+    desc: 'A house, a field and a fire at the edge of the quiet country. Once claimed it stays as you left it: door open, kettle warm, nothing owed.',
+    stipend: { xp: 20000, gold: 13500 },
+    tasks: [
+      { id: 'st_quiet_fields', n: 'Fields, Left Alone', d: 'Defeat 3 Field Spirits content to lie fallow (found in Fields Left to Rest)', t: 'kill_specific', target: 'A Field Spirit, Content to Lie Fallow', c: 0, need: 3, rw: { xp: 28000, g: 18700 }, done: false, refreshDay: -1 },
+      { id: 'st_quiet_river', n: 'The Slow River, Undisturbed', d: 'Defeat 2 River Spirits unhurried by design (found in The Slow River That Asked for Nothing)', t: 'kill_specific', target: 'A River Spirit, Unhurried by Design', c: 0, need: 2, rw: { xp: 29500, g: 19700 }, done: false, refreshDay: -1 },
+      { id: 'st_quiet_house', n: 'A Housekeeper, Dusting for Nobody', d: 'Defeat 3 Housekeeper Spirits dusting for nobody (found in A House With the Door Left Open)', t: 'kill_specific', target: 'A Housekeeper Spirit, Dusting for Nobody', c: 0, need: 3, rw: { xp: 31500, g: 21000 }, done: false, refreshDay: -1, minGuildLevel: 2 },
+      { id: 'st_quiet_hearth', n: 'The Hearth, Kept Warm', d: 'Defeat 3 Hearth-Keepers faithful to the embers (found in The Hearth Kept Warm in Absence)', t: 'kill_specific', target: 'A Hearth-Keeper, Faithful to the Embers', c: 0, need: 3, rw: { xp: 33500, g: 22300 }, done: false, refreshDay: -1, minGuildLevel: 3 },
+      { id: 'st_quiet_rest', n: 'What the Quiet Is For', d: 'Defeat 4 things that are the rest that was always coming (found in The Thing That Was Always Waiting at the End)', t: 'kill_specific', target: 'The Rest That Was Always Coming', c: 0, need: 4, rw: { xp: 54000, g: 36000 }, done: false, refreshDay: -1, minGuildLevel: 5 }
+    ],
+    guildHall: [
+      { level: 1, name: 'A Door, Left Open', cost: 1300000, desc: 'Free rest and a daily stipend: the one house in the country that is already yours.' },
+      { level: 2, name: 'A Kettle That Stays Warm', cost: 3800000, mats: { 'A Seed Left Alone to Wait': 10, 'A Handful of Flour, Last of the Last Batch': 10 }, desc: '+50% daily stipend, and a third stronghold task becomes available.', stipendMult: 1.5 },
+      { level: 3, name: 'An Orchard in No Hurry', cost: 8800000, mats: { 'A Fruit Picked at Exactly the Right Moment': 12, 'Water That Never Once Rushed': 10 }, desc: '+3% XP from every victory, permanently.', xpBonus: 0.03 },
+      { level: 4, name: 'A Long Afternoon, Kept', cost: 18000000, mats: { 'A Slice of Sun, Kept in a Jar': 12, 'A Voice, Half Remembered and Entirely Kind': 10 }, desc: '+5% gold from every victory, permanently.', goldBonus: 0.05 },
+      { level: 5, name: 'Nothing Owed', cost: 40000000, mats: { 'A Plate, Clean and Ready': 14, 'A View, Long and Unhurried': 12, 'A Cloud, Borrowed for an Hour': 10 }, desc: 'Another +5% XP and +5% gold, plus resting here grants a 3-fight blessing of +10% to all stats.', xpBonus: 0.05, goldBonus: 0.05, blessing: true }
+    ],
+    zoneLv: 1390,
+    siegeEnemies: ['A Field Spirit, Content to Lie Fallow', 'A River Spirit, Unhurried by Design', 'A Housekeeper Spirit, Dusting for Nobody', 'A Hearth-Keeper, Faithful to the Embers'],
+    siegeReward: { xp: 700000, gold: 460000, guildRep: 1800 }
   }
 };
 
@@ -16274,7 +16329,19 @@ const RAIDS = [
       { type: 'boss', name: 'What Patience Alone Actually Earns' }
     ],
     rw: { xp: 18000000, gold: 12000000 },
-    desc: "Six worlds, six endings, none of them actually related until now — vampires and mummies who refused to end, gorgons who learned the gaze from something older, sky-rulers who taught each other to watch, a wish still trying to get one answer right, giants from before scale needed a reason, and a cultivation finally patient enough to complete itself. Faced back to back, for the first time, as one continuous, unforgiving gauntlet." }
+    desc: "Six worlds, six endings, none of them actually related until now — vampires and mummies who refused to end, gorgons who learned the gaze from something older, sky-rulers who taught each other to watch, a wish still trying to get one answer right, giants from before scale needed a reason, and a cultivation finally patient enough to complete itself. Faced back to back, for the first time, as one continuous, unforgiving gauntlet." },
+  // The two worlds after the climb, strung together the same way: each world's gentle elite pair
+  // just before its finale, then the finale. Unlocks when the Hollow Road opens.
+  { id: 'the_long_way_back', name: 'The Long Way Back', unlockLevel: 1260, icon: '🛤️',
+    stages: [
+      { type: 'elite', zoneLv: 1370, enemies: ['A Gatekeeper, Holding Nothing Shut', 'The Hinge That Never Once Complained'] },
+      { type: 'boss', name: 'What the Road Becomes When It Is Done' },
+      { type: 'elite', zoneLv: 1490, enemies: ['A Cloud-Keeper, Drifting Nowhere in Particular', 'The Open Sky, Gently Indifferent'] },
+      { type: 'boss', name: 'What the Quiet Was For' }
+    ],
+    rw: { xp: 24000000, gold: 16000000 },
+    desc: "Two worlds, one road: the plain way back after the climb, and the quiet country at the end of it. Nothing here is hostile. It is only very large, and very patient, and it wants you to be done."
+  }
 ];
 
 // Raid bosses hit harder than their solo zone-encounter versions — a raid should feel
@@ -25558,7 +25625,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-13.251';
+const BUILD_ID = '2026-12-13.252';
 // =========================
 
 
