@@ -7823,6 +7823,7 @@ storyJournal: {
   // faster with a stronger/more diverse squad). Squads aren't limited: send as many as
   // you have free members for. What gates repeat use is a 2 hour rest per member after
   // collecting, so rotate to a different squad (no member can be in two).
+  weekly: { week: '', goals: [], bonusClaimed: false }, // weekly goals, see ensureWeekly()
   autoElixir: false, // drink a spare growth elixir automatically when the running one is about to end
   rested: { mins: 0, last: 0 }, // rested XP: minutes of double XP stored up while away
   speedGrind: { day: -1, usedMin: 0 }, // fast-forward minutes spent today, see SPEED_GRIND_DAILY_MIN
@@ -12648,6 +12649,86 @@ function doTodayChores() {
   render();
 }
 
+// === WEEKLY GOALS ===
+// Four goals a week, none of which need a particular level or luck: fighting time, kills, bosses and
+// one guild or Speed Grind goal. Each pays XP and gold sized to the player's level, and finishing all
+// four also stores extra rested time. The week runs Monday to Sunday by the device clock.
+const WEEKLY_GOAL_DEFS = {
+  fightMin: { n: 'Spend time fighting', target: 240, unit: 'min', icon: '⏱️' },
+  kills:    { n: 'Defeat enemies', target: 300, unit: '', icon: '⚔️' },
+  bosses:   { n: 'Defeat bosses', target: 5, unit: '', icon: '👑' },
+  squads:   { n: 'Collect bounty squads', target: 6, unit: '', icon: '🎖️' },
+  speed:    { n: 'Fast-forward with Speed Grind', target: 120, unit: 'min', icon: '⏩' }
+};
+function _weekKey() {
+  const d = new Date();
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function ensureWeekly() {
+  const key = _weekKey();
+  if (G.weekly.week === key && G.weekly.goals.length) return;
+  const ids = ['fightMin', 'kills', 'bosses', G.guildJoined ? 'squads' : 'speed'];
+  G.weekly = { week: key, bonusClaimed: false, goals: ids.map(id => ({ id, c: 0, claimed: false })) };
+}
+function weeklyAdd(id, n) {
+  try {
+    ensureWeekly();
+    const g = G.weekly.goals.find(x => x.id === id);
+    if (g && n > 0) g.c = Math.min(WEEKLY_GOAL_DEFS[id].target, g.c + n);
+  } catch (e) {}
+}
+function weeklyReady() { ensureWeekly(); return G.weekly.goals.filter(g => !g.claimed && g.c >= WEEKLY_GOAL_DEFS[g.id].target).length + (weeklyBonusReady() ? 1 : 0); }
+function weeklyBonusReady() { return !G.weekly.bonusClaimed && G.weekly.goals.length && G.weekly.goals.every(g => g.claimed); }
+function claimWeeklyGoal(i) {
+  ensureWeekly();
+  const g = G.weekly.goals[i];
+  if (!g || g.claimed || g.c < WEEKLY_GOAL_DEFS[g.id].target) return;
+  g.claimed = true;
+  const xp = Math.round(G.p.xpN * 0.02), gold = G.p.lvl * 400;
+  G.p.xp += xp; G.p.gold += gold;
+  lg('🗓️ Weekly goal done: ' + WEEKLY_GOAL_DEFS[g.id].n + '! +' + xp.toLocaleString() + ' XP, +' + gold.toLocaleString() + 'G.');
+  lvlup(); render();
+}
+function claimWeeklyBonus() {
+  if (!weeklyBonusReady()) return;
+  G.weekly.bonusClaimed = true;
+  const xp = Math.round(G.p.xpN * 0.05);
+  G.p.xp += xp;
+  G.rested.mins = Math.min(RESTED_CAP_MIN, G.rested.mins + 45);
+  lg('🗓️ All four weekly goals done! +' + xp.toLocaleString() + ' XP and 45 minutes of rested XP.');
+  showToast('🗓️ Weekly bonus: +45 min rested XP', 'gold');
+  lvlup(); render();
+}
+function rWeeklyGoalsPanel() {
+  ensureWeekly();
+  const done = G.weekly.goals.filter(g => g.claimed).length;
+  let h = '<div class="panel' + (weeklyReady() ? ' panel-gold' : '') + '">';
+  h += '<div class="panel-title" style="margin-bottom:6px;' + (weeklyReady() ? 'color:var(--gold);' : '') + '">🗓️ This Week <span style="font-weight:400;font-size:11px;color:var(--text-dim);">(' + done + ' of ' + G.weekly.goals.length + ' claimed)</span></div>';
+  G.weekly.goals.forEach((g, i) => {
+    const d = WEEKLY_GOAL_DEFS[g.id], full = g.c >= d.target;
+    const pct = Math.min(100, Math.floor(g.c / d.target * 100));
+    h += '<div style="padding:6px 0;border-bottom:1px solid var(--border);">';
+    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div style="font-size:12.5px;font-weight:700;">' + d.icon + ' ' + d.n + '</div>';
+    if (g.claimed) h += '<div style="font-size:11px;color:var(--text-dim);">✅ Claimed</div>';
+    else if (full) h += '<button onclick="claimWeeklyGoal(' + i + ')" class="abtn" style="margin:0;padding:4px 12px;font-size:11px;width:auto;">Claim</button>';
+    else h += '<div style="font-size:11px;color:var(--text-dim);">' + Math.floor(g.c) + ' / ' + d.target + (d.unit ? ' ' + d.unit : '') + '</div>';
+    h += '</div><div class="bar" style="height:5px;margin-top:4px;"><div class="bf bf-xp" style="width:' + pct + '%;"></div></div></div>';
+  });
+  if (weeklyBonusReady()) h += '<button onclick="claimWeeklyBonus()" class="abtn" style="width:100%;margin-top:8px;">🎁 Claim the weekly bonus</button>';
+  else if (!G.weekly.bonusClaimed) h += '<div class="btn-hint" style="margin-top:6px;">Claim all four for a bonus: extra XP and 45 minutes of rested XP.</div>';
+  else h += '<div class="btn-hint" style="margin-top:6px;">Weekly bonus claimed. New goals on Monday.</div>';
+  return h + '</div>';
+}
+// Counting hooks, wrapped the same way the other mode wrappers are.
+const _originalHandleVictoryForWeekly = handleVictory;
+handleVictory = function() {
+  const n = G.cbt.en.length, boss = !!G.currentBoss;
+  _originalHandleVictoryForWeekly();
+  weeklyAdd('kills', n);
+  if (boss) weeklyAdd('bosses', 1);
+};
+
 function rTodayTodoPanel() {
   const items = getTodayTodos();
   let h = '<div class="panel' + (items.length ? ' panel-gold' : '') + '">';
@@ -12722,6 +12803,7 @@ function getNoticeItems() {
     }
     if (isLibraryResearchUnlocked() && Object.values(G.libraryResearch.threads).some(t => !t.pendingOutcome && !t.activeDilemmaId))
       items.push({ icon: '📚', text: 'Library research available', go: 'library_research' });
+    if (weeklyReady()) items.push({ icon: '🗓️', text: 'Weekly goal ready to claim', go: 'today' });
     for (const t of getTodayTodos()) {
       if (t.go === 'guild_boss') continue; // already covered by the guild chips
       items.push({ icon: t.icon, text: t.chip || t.label, go: t.go });
@@ -15285,9 +15367,11 @@ function restedTick() {
   const now = Date.now();
   const dt = G.rested.last ? Math.min(10000, now - G.rested.last) : 0;
   G.rested.last = now;
-  if (!isRestedActive() || !dt) return;
+  if (!dt) return;
   const fighting = G.cbt && (G.cbt.on || G.cbt.autoCombat) && (G.state === 'combat' || G.afkAdventure.active || G.grindAfkMode);
-  if (fighting) G.rested.mins = Math.max(0, G.rested.mins - dt / 60000);
+  if (!fighting) return;
+  weeklyAdd('fightMin', dt / 60000);
+  if (isRestedActive()) G.rested.mins = Math.max(0, G.rested.mins - dt / 60000);
 }
 function getExpBoosterMult() {
   const rested = isRestedActive() ? 1 : 0;
@@ -18503,6 +18587,7 @@ function collectGuildBountyMission(idx) {
   const restUntil = Date.now() + mission.cooldownMin * 60000;
   mission.memberIds.forEach(id => { G.guildBountyMission.memberCooldowns[id] = restUntil; });
   G.guildBountyMission.missions.splice(idx, 1);
+  weeklyAdd('squads', 1);
   G.guildBountyMission.lifetimeCompleted = (G.guildBountyMission.lifetimeCompleted || 0) + 1;
   checkAchievements();
   lvlup();
@@ -23337,6 +23422,7 @@ function speedGrind(minutes) {
   const gold = Math.floor(r.gold * m * AFK_BG_CATCHUP_EFFICIENCY);
   if (xp <= 0 && gold <= 0) return;
   G.speedGrind.usedMin += m;
+  weeklyAdd('speed', m);
   G.p.xp += xp; G.p.gold += gold;
   if (r.mode === 'adv') { G.afkAdventure.totalXp += xp; G.afkAdventure.totalGold += gold; G.afkAdventure.totalKills += Math.floor(r.kills * m * AFK_BG_CATCHUP_EFFICIENCY); }
   else { G.endlessGrind.totalXp += xp; G.endlessGrind.totalGold += gold; }
@@ -25770,7 +25856,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-13.256';
+const BUILD_ID = '2026-12-15.257';
 // =========================
 
 
@@ -25917,6 +26003,7 @@ function saveGame() {
     speedGrind: G.speedGrind,
     rested: G.rested,
     autoElixir: !!G.autoElixir,
+    weekly: G.weekly,
     guildCafePairingsTried: G.guildCafePairingsTried,
     mercenaryBlitz: G.mercenaryBlitz,
     dragonHuntBlitz: G.dragonHuntBlitz,
@@ -26303,6 +26390,7 @@ function _loadGameInner() {
     G.speedGrind = data.speedGrind || { day: -1, usedMin: 0 };
     G.rested = data.rested || { mins: 0, last: 0 };
     G.autoElixir = !!data.autoElixir;
+    G.weekly = data.weekly || { week: '', goals: [], bonusClaimed: false };
     if (data.lastSaveTime) addRestedFromAway((Date.now() - data.lastSaveTime) / 60000);
     G.guildCafePairingsTried = data.guildCafePairingsTried || [];
     if (data.mercenaryBlitz) G.mercenaryBlitz = data.mercenaryBlitz;
@@ -29011,6 +29099,7 @@ function rToday() {
   h += '<div class="btn-hint" style="text-align:center;margin-bottom:16px;">Everything worth a quick look, in one place \u2014 for whenever you\'ve got three minutes and nothing else to point them at.</div>';
 
   h += rTodayTodoPanel();
+  h += rWeeklyGoalsPanel();
 
   // Today's Checklist — Infirmary medicine reminders and Soel's care schedule had zero
   // visibility on this screen before, and neither has any catch-up safety net if
