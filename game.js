@@ -25856,7 +25856,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-24.258';
+const BUILD_ID = '2026-12-24.259';
 // =========================
 
 
@@ -27001,6 +27001,97 @@ async function fetchWithRetry(url, options, maxRetries, timeoutMs, onRetry) {
   throw lastError;
 }
 
+// === CLOUD SAVE: SAFE PUSH / PULL ===
+// Every failure below has its own message, and none of them ever include the token. A pull never
+// touches local progress until the whole cloud save has been downloaded, checked against the size
+// GitHub reports, parsed and validated; the current save is then kept as a recoverable snapshot
+// and put back automatically if the restore fails.
+const SYNC_SNAPSHOT_KEY = 'ldb_pre_pull_snapshot';
+const SYNC_RAW_HOST = 'gist.githubusercontent.com';
+let _syncSnapshotMem = null; // fallback if localStorage has no room for the snapshot
+
+class SyncError extends Error {
+  constructor(code, message) { super(message); this.name = 'SyncError'; this.code = code; }
+}
+function _scrubToken(msg) {
+  const t = getSyncToken();
+  let m = String(msg || '');
+  if (t) m = m.split(t).join('[token]');
+  return m.replace(/(gh[pousr]_|github_pat_)[A-Za-z0-9_]+/g, '[token]');
+}
+function _syncErrMsg(e) {
+  if (e instanceof SyncError) return _scrubToken(e.message);
+  return _scrubToken('Unexpected error: ' + (e && e.message ? e.message : e));
+}
+function _isNetworkFailure(e) {
+  return e && (e.name === 'TypeError' || /timed out|network|failed to fetch/i.test(e.message || ''));
+}
+async function _syncRequest(url, options, timeoutMs, onRetry) {
+  try {
+    return await fetchWithRetry(url, options, 2, timeoutMs, onRetry);
+  } catch (e) {
+    if (_isNetworkFailure(e)) throw new SyncError('network', 'Could not reach GitHub (network problem). Check your connection, Private DNS, VPN or ad-blocker, then try again. Nothing was changed.');
+    throw new SyncError('network', 'The request to GitHub failed before it finished. Nothing was changed.');
+  }
+}
+function _httpToSyncError(resp, what) {
+  if (resp.status === 401) return new SyncError('auth', 'GitHub rejected the token (401). It is invalid or has expired. Create a new classic token with the "gist" scope and paste it again.');
+  if (resp.status === 403) {
+    const limited = resp.headers && resp.headers.get && resp.headers.get('x-ratelimit-remaining') === '0';
+    return new SyncError('auth', limited ? 'GitHub is rate-limiting this token (403). Wait a few minutes and try again.' : 'GitHub denied access (403). The token needs the "gist" scope; fine-grained tokens cannot use Gists.');
+  }
+  if (resp.status === 404) return new SyncError('missing', 'That cloud save (gist) was not found (404). The gist ID may be wrong or deleted, or it belongs to a different GitHub account than this token.');
+  return new SyncError('http', 'GitHub responded with an unexpected status (' + resp.status + ') while ' + what + '.');
+}
+// What a backup says about its progress, for the confirmation dialogs.
+function _saveSummary(save) {
+  const pl = (save && save.player) || {};
+  return {
+    lvl: pl.lvl, day: save && save.gameDay, gold: pl.gold, kills: pl.kills,
+    saved: save && save.lastSaveTime ? new Date(save.lastSaveTime).toLocaleString() : 'unknown'
+  };
+}
+function _fmtSummary(sm) {
+  return 'Level ' + sm.lvl + ' \u00b7 Day ' + (sm.day === undefined ? '?' : sm.day) + ' \u00b7 ' + Number(sm.gold || 0).toLocaleString() + ' gold \u00b7 saved ' + sm.saved;
+}
+function _validateSave(save) {
+  if (!save || typeof save !== 'object' || Array.isArray(save)) throw new SyncError('invalid', 'The cloud save is not a valid Daybreak save (wrong format). Nothing was changed.');
+  const pl = save.player;
+  if (!pl || typeof pl !== 'object' || !Number.isFinite(pl.lvl) || pl.lvl < 1 || !Array.isArray(save.party || [])) {
+    throw new SyncError('invalid', 'The cloud save is missing its player data, so it cannot be restored. Nothing was changed.');
+  }
+  return save;
+}
+// Downloads, size-checks, parses and validates the cloud save. Changes nothing locally.
+async function fetchCloudSave(token, gistId, onRetry) {
+  const resp = await _syncRequest('https://api.github.com/gists/' + gistId,
+    { headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' } }, 15000, onRetry);
+  if (!resp.ok) throw _httpToSyncError(resp, 'looking up the cloud save');
+  let data;
+  try { data = await resp.json(); } catch (e) { throw new SyncError('truncated', 'GitHub\u2019s reply was cut off before it finished. Try again. Nothing was changed.'); }
+  const file = data && data.files && data.files[SYNC_GIST_FILENAME];
+  if (!file) throw new SyncError('missing', 'That gist has no Daybreak save in it (no "' + SYNC_GIST_FILENAME + '" file). Check the gist ID.');
+  let content = file.content;
+  if (data.truncated || file.truncated || typeof content !== 'string') {
+    // Gists over about 1 MB come back with the content cut short. Fetch the full file from the file's
+    // own raw URL, which must be https on GitHub's gist host. The token is not sent there.
+    let u;
+    try { u = new URL(file.raw_url); } catch (e) { u = null; }
+    if (!u || u.protocol !== 'https:' || u.hostname !== SYNC_RAW_HOST) throw new SyncError('truncated', 'The cloud save is too large for GitHub\u2019s normal reply and its full-file address was missing or untrusted. Nothing was changed.');
+    const raw = await _syncRequest(u.href, {}, 60000, onRetry);
+    if (!raw.ok) throw _httpToSyncError(raw, 'downloading the full save');
+    try { content = await raw.text(); } catch (e) { throw new SyncError('truncated', 'The download was interrupted before the whole save arrived. Try again. Nothing was changed.'); }
+  }
+  if (Number.isFinite(file.size)) {
+    const got = new TextEncoder().encode(content).length;
+    if (got !== file.size) throw new SyncError('truncated', 'The download is incomplete (' + got.toLocaleString() + ' of ' + file.size.toLocaleString() + ' bytes). Try again. Nothing was changed.');
+  }
+  let save;
+  try { save = JSON.parse(content); } catch (e) { throw new SyncError('json', 'The cloud save is not valid JSON, so it was not used. Nothing was changed.'); }
+  _validateSave(save);
+  return { content, save, summary: _saveSummary(save) };
+}
+
 async function pushToCloud() {
   const token = getSyncToken();
   if (!token) { lg('❌ Paste your GitHub token first.'); return; }
@@ -27009,36 +27100,67 @@ async function pushToCloud() {
   if (!saveJson) { lg('❌ No local save found to push.'); return; }
 
   const gistId = getSyncGistId();
-  const body = JSON.stringify({
-    description: 'Legends of Daybreak \u2014 Save Sync (do not edit manually)',
-    public: false,
-    files: { [SYNC_GIST_FILENAME]: { content: saveJson } }
-  });
-
-  G.syncBusy = 'Pushing to cloud\u2026'; render();
+  G.syncBusy = 'Checking the cloud save\u2026'; render();
   try {
-    const resp = await fetchWithRetry(
+    let cloud = null, cloudErr = null;
+    if (gistId) {
+      try { cloud = await fetchCloudSave(token, gistId, (a, m) => { G.syncBusy = 'Connection unstable \u2014 retrying (' + a + '/' + m + ')\u2026'; render(); }); }
+      catch (e) { if (e instanceof SyncError && (e.code === 'auth' || e.code === 'network')) throw e; cloudErr = e; }
+    }
+    const here = _saveSummary(JSON.parse(saveJson));
+    let msg = 'Upload this device\u2019s save to the cloud?\n\nThis device:\n' + _fmtSummary(here) + '\n\n';
+    if (cloud) {
+      msg += 'Currently in the cloud (will be replaced):\n' + _fmtSummary(cloud.summary) + '\n\n';
+      const behind = cloud.summary.lvl > here.lvl || (cloud.summary.lvl === here.lvl && Number(cloud.summary.day) > Number(here.day));
+      if (behind) msg += '\u26A0\uFE0F WARNING: the cloud save is MORE advanced than this device. Pushing will overwrite that progress.\n\n';
+    } else if (gistId) {
+      msg += 'The existing cloud save could not be read (' + _syncErrMsg(cloudErr) + '), so its progress cannot be compared.\n\n';
+    } else {
+      msg += 'No cloud save is linked yet, so a new one will be created.\n\n';
+    }
+    if (Number(here.day) <= 1 && gistId) msg += '\u26A0\uFE0F This device looks like a brand-new game (Day 1). Make sure it is not replacing a progressed backup.\n\n';
+    if (!confirm(msg + 'Continue?')) { lg('☁️ Push cancelled.'); G.syncBusy = null; render(); return; }
+
+    G.syncBusy = 'Pushing to cloud\u2026'; render();
+    const body = JSON.stringify({
+      description: 'Legends of Daybreak \u2014 Save Sync (do not edit manually)',
+      public: false,
+      files: { [SYNC_GIST_FILENAME]: { content: saveJson } }
+    });
+    const resp = await _syncRequest(
       'https://api.github.com/gists' + (gistId ? '/' + gistId : ''),
-      {
-        method: gistId ? 'PATCH' : 'POST',
-        headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' },
-        body
-      },
-      2, 15000,
-      (attempt, max) => { G.syncBusy = 'Connection unstable \u2014 retrying (' + attempt + '/' + max + ')\u2026'; render(); }
+      { method: gistId ? 'PATCH' : 'POST', headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' }, body },
+      30000, (attempt, max) => { G.syncBusy = 'Connection unstable \u2014 retrying (' + attempt + '/' + max + ')\u2026'; render(); }
     );
-    if (!resp.ok) throw new Error('GitHub responded ' + resp.status + ' \u2014 check your token has Gist access.');
+    if (!resp.ok) throw _httpToSyncError(resp, 'uploading');
     const data = await resp.json();
     if (!gistId) localStorage.setItem(SYNC_GIST_ID_KEY, data.id);
     localStorage.setItem('ldb_sync_last_push', Date.now().toString());
     lg('☁️ Pushed to cloud \u2014 this is now the latest save.');
     showToast('☁️ Pushed to cloud successfully', 'success');
   } catch (e) {
-    lg('❌ Push failed: ' + e.message);
-    showToast('❌ Push failed: ' + e.message, 'danger');
+    const m = _syncErrMsg(e);
+    lg('❌ Push failed: ' + m);
+    showToast('❌ Push failed: ' + m, 'danger');
   }
   G.syncBusy = null;
   render();
+}
+
+// Keeps what is on this device so a failed restore can be undone, and so it can be recovered by hand.
+function _snapshotLocalSave() {
+  saveGame();
+  const raw = localStorage.getItem(SAVE_KEY);
+  _syncSnapshotMem = raw;
+  if (raw) { try { localStorage.setItem(SYNC_SNAPSHOT_KEY, raw); } catch (e) { /* no room: the in-memory copy still covers a failed restore */ } }
+  return raw;
+}
+function _rollbackToSnapshot(raw) {
+  try {
+    if (raw) { localStorage.setItem(SAVE_KEY, raw); loadGame(); }
+    else localStorage.removeItem(SAVE_KEY);
+    return true;
+  } catch (e) { return false; }
 }
 
 async function pullFromCloud() {
@@ -27046,29 +27168,41 @@ async function pullFromCloud() {
   const gistId = getSyncGistId();
   if (!token) { lg('❌ Paste your GitHub token first.'); return; }
   if (!gistId) { lg('❌ No cloud save linked yet \u2014 push from your other device first, then paste its gist ID here.'); return; }
-  if (!confirm('This overwrites your LOCAL save with the cloud version. Only do this if you pushed from your other device first. Continue?')) return;
 
-  G.syncBusy = 'Pulling from cloud\u2026'; render();
+  G.syncBusy = 'Downloading the cloud save\u2026'; render();
   try {
-    const resp = await fetchWithRetry(
-      'https://api.github.com/gists/' + gistId,
-      { headers: { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' } },
-      2, 15000,
-      (attempt, max) => { G.syncBusy = 'Connection unstable \u2014 retrying (' + attempt + '/' + max + ')\u2026'; render(); }
-    );
-    if (!resp.ok) throw new Error('GitHub responded ' + resp.status + ' \u2014 check your token and gist ID.');
-    const data = await resp.json();
-    const file = data.files && data.files[SYNC_GIST_FILENAME];
-    if (!file || !file.content) throw new Error('No save data found in that gist.');
-    localStorage.setItem(SAVE_KEY, file.content);
+    // 1. Download and fully validate, with local progress untouched.
+    const cloud = await fetchCloudSave(token, gistId, (a, m) => { G.syncBusy = 'Connection unstable \u2014 retrying (' + a + '/' + m + ')\u2026'; render(); });
+    // 2. Show both sides before anything is replaced.
+    saveGame();
+    const here = _saveSummary(JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
+    let msg = 'Replace this device\u2019s save with the cloud save?\n\nCloud backup:\n' + _fmtSummary(cloud.summary) + '\n\nThis device (will be replaced):\n' + _fmtSummary(here) + '\n\n';
+    if (here.lvl > cloud.summary.lvl || (here.lvl === cloud.summary.lvl && Number(here.day) > Number(cloud.summary.day))) {
+      msg += '\u26A0\uFE0F WARNING: this device is MORE advanced than the cloud backup. Pulling will lose that progress (a recovery copy is kept).\n\n';
+    }
+    if (!confirm(msg + 'Continue?')) { lg('☁️ Pull cancelled.'); G.syncBusy = null; render(); return; }
+
+    // 3. Keep a snapshot, restore, and roll back if it does not load.
+    const snapshot = _snapshotLocalSave();
+    try { localStorage.setItem(SAVE_KEY, cloud.content); }
+    catch (e) {
+      _rollbackToSnapshot(snapshot);
+      throw new SyncError('restore', 'This browser does not have enough storage space for the cloud save. Your previous save on this device was kept.');
+    }
+    let ok = false;
+    try { ok = loadGame() !== false; } catch (e) { ok = false; }
+    if (!ok) {
+      const back = _rollbackToSnapshot(snapshot);
+      throw new SyncError('restore', 'The cloud save downloaded fine but could not be loaded by this version of the game. ' + (back ? 'Your previous save on this device was put back.' : 'Rolling back failed. A recovery copy is in this browser under "' + SYNC_SNAPSHOT_KEY + '".'));
+    }
     localStorage.setItem('ldb_sync_last_pull', Date.now().toString());
-    loadGame();
-    lg('☁️ Pulled from cloud \u2014 local save replaced.');
+    lg('☁️ Pulled from cloud \u2014 local save replaced. (A recovery copy of the old save was kept.)');
     showToast('☁️ Pulled from cloud successfully', 'success');
     G.state = 'menu';
   } catch (e) {
-    lg('❌ Pull failed: ' + e.message);
-    showToast('❌ Pull failed: ' + e.message, 'danger');
+    const m = _syncErrMsg(e);
+    lg('❌ Pull failed: ' + m);
+    showToast('❌ Pull failed: ' + m, 'danger');
   }
   G.syncBusy = null;
   render();
