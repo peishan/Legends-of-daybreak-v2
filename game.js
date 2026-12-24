@@ -25856,7 +25856,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-15.257';
+const BUILD_ID = '2026-12-24.258';
 // =========================
 
 
@@ -26856,12 +26856,30 @@ const SYNC_TOKEN_KEY = 'ldb_sync_pat';
 const SYNC_GIST_ID_KEY = 'ldb_sync_gist_id';
 const SYNC_GIST_FILENAME = 'legends_of_daybreak_save.json';
 
-function getSyncToken() { return localStorage.getItem(SYNC_TOKEN_KEY) || ''; }
+// The token box shows a row of dots as a stand-in for the saved token. Those dots were being
+// saved back as the token whenever the button was pressed without pasting a new one, and a header
+// containing them makes fetch() throw before any request is sent, which looked like "could not
+// reach GitHub". A saved value made only of dots is treated as no token at all.
+function _isMaskedToken(v) { return /^[\u2022\u25CF\u00B7*]+$/.test(v || ''); }
+function getSyncToken() {
+  const t = localStorage.getItem(SYNC_TOKEN_KEY) || '';
+  if (_isMaskedToken(t)) { localStorage.removeItem(SYNC_TOKEN_KEY); return ''; }
+  return t;
+}
 function getSyncGistId() { return localStorage.getItem(SYNC_GIST_ID_KEY) || ''; }
 
 async function saveSyncToken() {
   const val = (document.getElementById('sync-token-input') || {}).value || '';
-  const trimmed = val.trim();
+  let trimmed = val.trim();
+  if (_isMaskedToken(trimmed)) {
+    // Nothing new was pasted: keep the saved token and just re-check it.
+    trimmed = getSyncToken();
+    if (!trimmed) { showToast('Paste your GitHub token first', 'danger'); lg('🔑 Paste your GitHub token into the box first.'); return; }
+  } else if (/[^\x21-\x7E]/.test(trimmed)) {
+    showToast('❌ That text has a character a token never has. Copy it again.', 'danger');
+    lg('🔑 The pasted text contains characters a GitHub token never has (a space, quote or invisible character). Copy the token again from GitHub.');
+    return;
+  }
   localStorage.setItem(SYNC_TOKEN_KEY, trimmed);
 
   if (!trimmed) {
