@@ -15100,7 +15100,7 @@ function upgradeGuildHall(strongholdId) {
   const currentLevel = getGuildHallLevel(strongholdId);
   const nextTier = def.guildHall.find(t => t.level === currentLevel + 1);
   if (!nextTier) { lg('🏰 ' + def.name + "'s Guild Hall is already at maximum level."); return; }
-  if (G.p.gold < nextTier.cost) { lg('❌ Need ' + nextTier.cost + 'G to build ' + nextTier.name + ' (have ' + G.p.gold + 'G).'); return; }
+  if (G.p.gold < nextTier.cost) { lg('❌ Need ' + nextTier.cost + 'G to build ' + nextTier.name + ' (have ' + G.p.gold + 'G).'); showToast('❌ Need ' + nextTier.cost + 'G', 'danger'); return; }
   // Materials cost — checked in full before anything is deducted, same as craft().
   // Tiered by design: earlier levels lean on generic, widely-farmed materials, later
   // levels lean harder on materials specific to this stronghold's own zone, so the
@@ -15108,7 +15108,7 @@ function upgradeGuildHall(strongholdId) {
   if (nextTier.mats) {
     for (let [mn, mq] of Object.entries(nextTier.mats)) {
       const iv = G.p.inv.find(x => x.n === mn);
-      if (!iv || iv.q < mq) { lg('❌ Missing materials for ' + nextTier.name + ': need ' + mq + 'x ' + mn + (iv ? ' (have ' + iv.q + ')' : ' (have none)') + '.'); return; }
+      if (!iv || iv.q < mq) { lg('❌ Missing materials for ' + nextTier.name + ': need ' + mq + 'x ' + mn + (iv ? ' (have ' + iv.q + ')' : ' (have none)') + '.'); showToast('❌ Missing materials: ' + mq + 'x ' + mn, 'danger'); return; }
     }
   }
   G.p.gold -= nextTier.cost;
@@ -25856,7 +25856,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-24.258';
+const BUILD_ID = '2026-12-26.260';
 // =========================
 
 
@@ -35260,6 +35260,15 @@ function rSiegeBanner(strongholdId) {
     '</div>';
 }
 
+// What a Guild Hall tier still needs in materials, for the panel and the build button.
+function guildHallMatStatus(tier) {
+  return Object.entries(tier.mats || {}).map(([name, need]) => {
+    const iv = G.p.inv.find(x => x.n === name);
+    const have = iv ? iv.q : 0;
+    const zones = (G.zones || []).filter(z => (z.loot || []).includes(name)).map(z => z.n);
+    return { name, need, have, ok: have >= need, zone: zones[0] || '' };
+  });
+}
 function rGuildHallPanel(strongholdId) {
   const def = STRONGHOLDS[strongholdId];
   if (!def) return '';
@@ -35277,11 +35286,21 @@ function rGuildHallPanel(strongholdId) {
     h += '<div class="btn-hint" style="margin-bottom:8px;"><b style="color:var(--gold);">' + currentTier.name + ':</b> ' + currentTier.desc + '</div>';
   }
   if (nextTier) {
-    const affordable = G.p.gold >= nextTier.cost;
+    const mats = guildHallMatStatus(nextTier);
+    const missing = mats.filter(m => !m.ok);
+    const affordable = G.p.gold >= nextTier.cost && !missing.length;
     h += '<div style="background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px;">';
     h += '<div style="font-size:11px;font-weight:600;color:var(--text);">Next: ' + nextTier.name + '</div>';
     h += '<div style="font-size:10px;color:var(--text-dim);margin:4px 0;">' + nextTier.desc + '</div>';
-    h += '<button onclick="upgradeGuildHall(\'' + strongholdId + '\')" class="abtn' + (affordable ? '' : ' dis') + '" style="width:100%;margin:0;">' + (affordable ? 'Build for ' + nextTier.cost + 'G' : 'Need ' + nextTier.cost + 'G') + '</button>';
+    if (mats.length) {
+      h += '<div style="font-size:11px;margin:6px 0;">';
+      for (const m of mats) {
+        h += '<div style="color:' + (m.ok ? 'var(--success, #4ade80)' : 'var(--danger)') + ';">' + (m.ok ? '✅' : '❌') + ' ' + m.name + ': ' + m.have + ' / ' + m.need + (!m.ok && m.zone ? ' <span style="color:var(--text-dim);">(drops in ' + m.zone + ')</span>' : '') + '</div>';
+      }
+      h += '</div>';
+    }
+    const why = G.p.gold < nextTier.cost ? 'Need ' + nextTier.cost + 'G' : (missing.length ? 'Need materials' : '');
+    h += '<button onclick="upgradeGuildHall(\'' + strongholdId + '\')" class="abtn' + (affordable ? '' : ' dis') + '" style="width:100%;margin:0;">' + (affordable ? 'Build for ' + nextTier.cost + 'G' : why) + '</button>';
     h += '</div>';
   } else {
     h += '<div class="btn-hint" style="text-align:center;color:var(--gold);">👑 Guild Hall fully built.</div>';
