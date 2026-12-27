@@ -1123,3 +1123,8 @@ body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color
 .title-skip { display: block; margin-top: 14px; font-size: 12px; color: rgba(245,235,215,0.75); cursor: pointer; }
 .title-skip input { vertical-align: middle; margin-right: 6px; }
 .title-ver { margin-top: 14px; font-size: 10px; color: rgba(245,235,215,0.45); }
+#title-screen.title-poster .title-logo, #title-screen.title-poster .title-sub { display: none; }
+#title-screen.title-poster .title-inner { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+/* The poster is a 2:3 portrait, so on a phone it is shown at full width (nothing cropped) with the buttons below it. */
+#title-screen.title-poster { background-size: 100% 100%, 100% auto; background-repeat: no-repeat; background-position: 0 0, center top; }
+@media (min-aspect-ratio: 3/4) { #title-screen.title-poster { background-size: 100% 100%, auto 100%; } }

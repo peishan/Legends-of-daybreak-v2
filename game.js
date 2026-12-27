@@ -25875,7 +25875,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-27.264';
+const BUILD_ID = '2026-12-27.265';
 // =========================
 
 
@@ -27101,7 +27101,8 @@ async function pullFromCloud() {
 // game many times a day.
 // First run opens on Chapter 1's art (the rescue in the rain); anyone with a save sees the Daybreak dawn.
 const TITLE_ART_FIRST_RUN = 'story-art/chapter0-rain-and-kitten.jpg';
-const TITLE_ART_RETURNING = 'story-art/chapter41-daybreak.jpg';
+// The series poster already carries the logo and shows the whole party, so it is used as-is.
+const TITLE_ART_RETURNING = 'story-art/title-cover.jpg';
 const TITLE_SKIP_KEY = 'daybreak_skip_title';
 function _titleSummaryLine() {
   const gold = Number(G.p.gold || 0).toLocaleString();
@@ -27129,8 +27130,11 @@ function showTitleScreen(hasSave) {
   if (once || skip) return;
   const t = document.createElement('div');
   t.id = 'title-screen';
-  t.style.backgroundImage = "linear-gradient(180deg, rgba(10,9,20,0.15) 0%, rgba(10,9,20,0.55) 55%, rgba(10,9,20,0.94) 100%), url('" + (hasSave ? TITLE_ART_RETURNING : TITLE_ART_FIRST_RUN) + "')";
-  t.style.backgroundPosition = hasSave ? '70% 20%' : '58% 30%';
+  t.style.backgroundImage = (hasSave
+    ? "linear-gradient(180deg, rgba(10,9,20,0) 0%, rgba(10,9,20,0) 62%, rgba(10,9,20,0.9) 74%, rgba(10,9,20,1) 100%)"
+    : "linear-gradient(180deg, rgba(10,9,20,0.15) 0%, rgba(10,9,20,0.55) 55%, rgba(10,9,20,0.94) 100%)") + ", url('" + (hasSave ? TITLE_ART_RETURNING : TITLE_ART_FIRST_RUN) + "')";
+  if (!hasSave) t.style.backgroundPosition = '58% 30%';
+  if (hasSave) t.classList.add('title-poster');
   t.innerHTML = '<div class="title-inner">'
     + '<div class="title-logo">Legends of<br>Daybreak</div>'
     + '<div class="title-sub">A story told one small kindness at a time</div>'
