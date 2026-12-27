@@ -23417,12 +23417,17 @@ function _speedGrindRate() {
     const a = G.afkAdventure;
     const live = (a.activeMs + (a.backgroundedAt ? 0 : Date.now() - (a.lastResumeTime || Date.now()))) / 60000;
     if (live < SPEED_GRIND_MIN_LIVE_MIN) return null;
-    return { mode: 'adv', xp: a.totalXp / live, gold: a.totalGold / live, kills: a.totalKills / live };
+    // Only what was earned while actually fighting counts. The locked-screen catch-up and earlier
+    // Speed Grinds are lump sums over time that was never live, so folding them in would multiply
+    // the rate (an overnight catch-up divided by 20 live minutes is a huge fake rate).
+    const nl = a.nonLive || { xp: 0, gold: 0, kills: 0 };
+    return { mode: 'adv', xp: Math.max(0, a.totalXp - nl.xp) / live, gold: Math.max(0, a.totalGold - nl.gold) / live, kills: Math.max(0, a.totalKills - nl.kills) / live };
   }
   if (G.grindAfkMode && G.endlessGrind.active) {
     const g = G.endlessGrind, live = (Date.now() - G.grindAfkStartTime) / 60000;
     if (!(live >= SPEED_GRIND_MIN_LIVE_MIN)) return null;
-    return { mode: 'grind', xp: (g.totalXp - (G.grindAfkStartXp || 0)) / live, gold: (g.totalGold - (G.grindAfkStartGold || 0)) / live, kills: 0 };
+    const nl = G.grindAfkNonLive || { xp: 0, gold: 0 };
+    return { mode: 'grind', xp: Math.max(0, g.totalXp - (G.grindAfkStartXp || 0) - nl.xp) / live, gold: Math.max(0, g.totalGold - (G.grindAfkStartGold || 0) - nl.gold) / live, kills: 0 };
   }
   return null;
 }
@@ -23431,14 +23436,23 @@ function speedGrind(minutes) {
   const r = _speedGrindRate();
   if (!r || left <= 0) return;
   const m = Math.min(minutes, left);
-  const xp = Math.floor(r.xp * m * AFK_BG_CATCHUP_EFFICIENCY);
+  // Sanity ceiling: one tap can never be worth more than 2 levels, whatever the measured rate says.
+  const xp = Math.min(Math.floor(r.xp * m * AFK_BG_CATCHUP_EFFICIENCY), 2 * (G.p.xpN || Infinity));
   const gold = Math.floor(r.gold * m * AFK_BG_CATCHUP_EFFICIENCY);
   if (xp <= 0 && gold <= 0) return;
   G.speedGrind.usedMin += m;
   weeklyAdd('speed', m);
   G.p.xp += xp; G.p.gold += gold;
-  if (r.mode === 'adv') { G.afkAdventure.totalXp += xp; G.afkAdventure.totalGold += gold; G.afkAdventure.totalKills += Math.floor(r.kills * m * AFK_BG_CATCHUP_EFFICIENCY); }
-  else { G.endlessGrind.totalXp += xp; G.endlessGrind.totalGold += gold; }
+  if (r.mode === 'adv') {
+    const k = Math.floor(r.kills * m * AFK_BG_CATCHUP_EFFICIENCY), a = G.afkAdventure;
+    a.totalXp += xp; a.totalGold += gold; a.totalKills += k;
+    a.nonLive = a.nonLive || { xp: 0, gold: 0, kills: 0 };
+    a.nonLive.xp += xp; a.nonLive.gold += gold; a.nonLive.kills += k;
+  } else {
+    G.endlessGrind.totalXp += xp; G.endlessGrind.totalGold += gold;
+    G.grindAfkNonLive = G.grindAfkNonLive || { xp: 0, gold: 0 };
+    G.grindAfkNonLive.xp += xp; G.grindAfkNonLive.gold += gold;
+  }
   lg('⏩ Speed Grind: ' + m + ' minutes fast-forwarded: +' + xp.toLocaleString() + ' XP, +' + gold.toLocaleString() + 'G.');
   lvlup();
   render();
@@ -23563,6 +23577,7 @@ function startAfkGrind() {
   G.grindAfkStartTime = Date.now();
   G.grindAfkStartXp = G.endlessGrind.totalXp;
   G.grindAfkStartGold = G.endlessGrind.totalGold;
+  G.grindAfkNonLive = { xp: 0, gold: 0 };
   // Enabling AFK mode should always show the AFK bar first, regardless of which
   // management screen it was enabled from — false here (not whatever setS() set it to
   // getting here) is what lets the very next wave actually transition into 'combat'
@@ -23961,6 +23976,7 @@ function startAfkAdventure(zoneIndices, eliteMode, visible) {
   G.afkAdventure.totalKills = 0;
   G.afkAdventure.bossKills = {};
   G.afkAdventure.activeMs = 0;
+  G.afkAdventure.nonLive = { xp: 0, gold: 0, kills: 0 }; // XP that did not come from live fighting (locked-screen catch-up, Speed Grind)
   G.afkAdventure.lastResumeTime = Date.now();
   G.afkAdventure.backgroundedAt = null;
   G.afkAdventure.eliteMode = !!eliteMode && G.p.lvl >= ELITE_AFK_UNLOCK_LEVEL;
@@ -24025,6 +24041,8 @@ function applyAfkBackgroundCatchup(bgMs) {
   adv.totalXp += gainedXp;
   adv.totalGold += gainedGold;
   adv.totalKills += gainedKills;
+  adv.nonLive = adv.nonLive || { xp: 0, gold: 0, kills: 0 };
+  adv.nonLive.xp += gainedXp; adv.nonLive.gold += gainedGold; adv.nonLive.kills += gainedKills;
 
   lg('📴 AFK Adventure kept going while your screen was locked: +' + gainedXp + ' XP, +' + gainedGold + 'G, ~' + gainedKills + ' kills caught up.');
   lg('   (Boss encounters only happen live — none were rolled for the locked time.)');
@@ -25875,7 +25893,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-27.265';
+const BUILD_ID = '2026-12-28.266';
 // =========================
 
 
