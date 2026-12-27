@@ -25875,11 +25875,12 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-27.261';
+const BUILD_ID = '2026-12-27.262';
 // =========================
 
 
 function saveGame() {
+  if (window._resettingGame) return false; // a reset is reloading the page: nothing may write the old save back
     const saveData = {
     contentVersion: CONTENT_VERSION,
     lastSaveTime: Date.now(),
@@ -27093,12 +27094,41 @@ async function pullFromCloud() {
   render();
 }
 
+// In-page confirmation. The browser's own confirm() is auto-dismissed by embedded and automated
+// browsers, which made the Reset button look like it did nothing. Cancel is the default action.
+function showConfirmModal(opts) {
+  const old = document.getElementById('confirm-modal');
+  if (old) old.remove();
+  const m = document.createElement('div');
+  m.id = 'confirm-modal';
+  m.innerHTML = '<div class="sp-card" role="alertdialog" aria-modal="true" style="text-align:center;">'
+    + '<div class="sp-kicker" style="color:var(--danger);">' + opts.title + '</div>'
+    + '<div class="sp-text" style="margin:6px 0 14px;">' + opts.body + '</div>'
+    + '<div class="sp-nav" style="justify-content:center;gap:10px;">'
+    + '<button class="sp-next" id="confirm-cancel" style="background:var(--bg-hover);border-color:var(--border);color:var(--text);">' + (opts.cancelLabel || 'Cancel') + '</button>'
+    + '<button class="sp-next" id="confirm-yes" style="background:var(--danger);border-color:var(--danger);">' + opts.yesLabel + '</button>'
+    + '</div></div>';
+  const close = () => { m.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  m.addEventListener('click', e => { if (e.target === m) close(); });
+  document.body.appendChild(m);
+  document.addEventListener('keydown', onKey);
+  m.querySelector('#confirm-cancel').onclick = close;
+  m.querySelector('#confirm-yes').onclick = () => { close(); opts.onYes(); };
+  m.querySelector('#confirm-cancel').focus();
+}
 function resetGame() {
-  if (confirm('Are you sure? ALL progress will be lost forever!')) {
-    localStorage.removeItem(SAVE_KEY);
-    localStorage.removeItem('ldb_save_v4'); // legacy key — must clear too, or loadGame() silently resurrects it
-    location.reload();
-  }
+  showConfirmModal({
+    title: '⚠️ Reset all progress?',
+    body: 'This deletes your save on this device: Level ' + G.p.lvl + ', ' + Number(G.p.gold || 0).toLocaleString() + ' gold, Day ' + (G.gameDay || 1) + ', and everything else. It cannot be undone. If you use Cloud Save or Export, your backups there are not touched.',
+    yesLabel: 'Yes, delete everything',
+    onYes: () => {
+      window._resettingGame = true; // the page-hide autosave would otherwise recreate the save during the reload
+      localStorage.removeItem(SAVE_KEY);
+      localStorage.removeItem('ldb_save_v4'); // legacy key — must clear too, or loadGame() silently resurrects it
+      location.reload();
+    }
+  });
 }
 
 function exportLog() {
