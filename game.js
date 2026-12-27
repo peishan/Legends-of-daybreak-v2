@@ -25893,7 +25893,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-28.266';
+const BUILD_ID = '2026-12-28.267';
 // =========================
 
 
@@ -26066,14 +26066,12 @@ function saveGame() {
   };
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-    lg('Game saved!');
-    return true;
+    return true; // autosaves run constantly, so a success is not logged (failures still are)
   } catch(e) {
     // Quota hit: shrink the pack hard, then write again once before giving up.
     if (enforceGearCap(INV_GEAR_QUOTA_CAP) > 0) {
       try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(saveData));
-        lg('Game saved!');
         return true;
       } catch (e2) { e = e2; }
     }
@@ -33430,7 +33428,7 @@ function rMenu(){
   h+='</div>';
   h+='<div style="margin-top:8px;font-size:11px;color:var(--text-dim);">Auto-saves every 30 seconds</div>';
   h+='</div>';
-  h+='<div style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--text-dim);opacity:0.6;">Build ' + APP_VERSION + '</div>';
+  h+='<div style="text-align:center;padding:16px 0 8px;font-size:10px;color:var(--text-dim);opacity:0.6;">Build ' + BUILD_ID + '</div>';
   return h;
 }
 
