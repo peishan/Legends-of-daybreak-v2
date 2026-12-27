@@ -25875,7 +25875,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-27.263';
+const BUILD_ID = '2026-12-27.264';
 // =========================
 
 
@@ -27099,7 +27099,9 @@ async function pullFromCloud() {
 // Continue just lifts the screen. New Game on a device with a save asks first, then resets and
 // starts Chapter 1 straight away. "Skip next time" is remembered per device for people who open the
 // game many times a day.
-const TITLE_ART = 'story-art/chapter41-daybreak.jpg';
+// First run opens on Chapter 1's art (the rescue in the rain); anyone with a save sees the Daybreak dawn.
+const TITLE_ART_FIRST_RUN = 'story-art/chapter0-rain-and-kitten.jpg';
+const TITLE_ART_RETURNING = 'story-art/chapter41-daybreak.jpg';
 const TITLE_SKIP_KEY = 'daybreak_skip_title';
 function _titleSummaryLine() {
   const gold = Number(G.p.gold || 0).toLocaleString();
@@ -27127,7 +27129,8 @@ function showTitleScreen(hasSave) {
   if (once || skip) return;
   const t = document.createElement('div');
   t.id = 'title-screen';
-  t.style.backgroundImage = "linear-gradient(180deg, rgba(10,9,20,0.15) 0%, rgba(10,9,20,0.55) 55%, rgba(10,9,20,0.94) 100%), url('" + TITLE_ART + "')";
+  t.style.backgroundImage = "linear-gradient(180deg, rgba(10,9,20,0.15) 0%, rgba(10,9,20,0.55) 55%, rgba(10,9,20,0.94) 100%), url('" + (hasSave ? TITLE_ART_RETURNING : TITLE_ART_FIRST_RUN) + "')";
+  t.style.backgroundPosition = hasSave ? '70% 20%' : '58% 30%';
   t.innerHTML = '<div class="title-inner">'
     + '<div class="title-logo">Legends of<br>Daybreak</div>'
     + '<div class="title-sub">A story told one small kindness at a time</div>'
