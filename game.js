@@ -25875,7 +25875,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-27.262';
+const BUILD_ID = '2026-12-27.263';
 // =========================
 
 
@@ -27094,6 +27094,61 @@ async function pullFromCloud() {
   render();
 }
 
+// === TITLE SCREEN ===
+// Shown on every launch with Continue and New Game. The game has already loaded underneath, so
+// Continue just lifts the screen. New Game on a device with a save asks first, then resets and
+// starts Chapter 1 straight away. "Skip next time" is remembered per device for people who open the
+// game many times a day.
+const TITLE_ART = 'story-art/chapter41-daybreak.jpg';
+const TITLE_SKIP_KEY = 'daybreak_skip_title';
+function _titleSummaryLine() {
+  const gold = Number(G.p.gold || 0).toLocaleString();
+  return 'Level ' + G.p.lvl + ' \u00b7 Day ' + (G.gameDay || 1) + ' \u00b7 ' + gold + ' gold';
+}
+function closeTitleScreen() {
+  const t = document.getElementById('title-screen');
+  if (!t) return;
+  t.classList.add('title-out');
+  setTimeout(() => t.remove(), 350);
+}
+function startNewGameFromTitle(hasSave) {
+  if (!hasSave) { closeTitleScreen(); return; }
+  showConfirmModal({
+    title: '⚠️ Start a new game?',
+    body: 'This deletes the save on this device (' + _titleSummaryLine() + ') and starts again at Chapter 1. It cannot be undone. Cloud Save and Export backups are not touched.',
+    yesLabel: 'Yes, start over',
+    onYes: () => resetGame(true)
+  });
+}
+function showTitleScreen(hasSave) {
+  let once = false, skip = false;
+  try { once = sessionStorage.getItem('ldb_skip_title_once') === '1'; sessionStorage.removeItem('ldb_skip_title_once'); } catch (e) {}
+  try { skip = hasSave && localStorage.getItem(TITLE_SKIP_KEY) === '1'; } catch (e) {}
+  if (once || skip) return;
+  const t = document.createElement('div');
+  t.id = 'title-screen';
+  t.style.backgroundImage = "linear-gradient(180deg, rgba(10,9,20,0.15) 0%, rgba(10,9,20,0.55) 55%, rgba(10,9,20,0.94) 100%), url('" + TITLE_ART + "')";
+  t.innerHTML = '<div class="title-inner">'
+    + '<div class="title-logo">Legends of<br>Daybreak</div>'
+    + '<div class="title-sub">A story told one small kindness at a time</div>'
+    + '<div class="title-btns">'
+    + (hasSave ? '<button id="title-continue" class="title-btn title-btn-main">Continue<span>' + _titleSummaryLine() + '</span></button>' : '')
+    + '<button id="title-new" class="title-btn' + (hasSave ? '' : ' title-btn-main') + '">New Game</button>'
+    + (hasSave ? '' : '<button id="title-import" class="title-link">Load a save from a file</button>')
+    + '</div>'
+    + (hasSave ? '<label class="title-skip"><input type="checkbox" id="title-skip-cb"> Skip this screen next time</label>' : '')
+    + '<div class="title-ver">Build ' + BUILD_ID + '</div></div>';
+  document.body.appendChild(t);
+  const q = id => t.querySelector(id);
+  if (q('#title-continue')) q('#title-continue').onclick = () => {
+    const cb = q('#title-skip-cb');
+    try { if (cb && cb.checked) localStorage.setItem(TITLE_SKIP_KEY, '1'); } catch (e) {}
+    closeTitleScreen();
+  };
+  q('#title-new').onclick = () => startNewGameFromTitle(hasSave);
+  if (q('#title-import')) q('#title-import').onclick = () => { closeTitleScreen(); importSave(); };
+}
+
 // In-page confirmation. The browser's own confirm() is auto-dismissed by embedded and automated
 // browsers, which made the Reset button look like it did nothing. Cancel is the default action.
 function showConfirmModal(opts) {
@@ -27117,17 +27172,20 @@ function showConfirmModal(opts) {
   m.querySelector('#confirm-yes').onclick = () => { close(); opts.onYes(); };
   m.querySelector('#confirm-cancel').focus();
 }
-function resetGame() {
+function resetGame(skipConfirm) {
+  const doReset = () => {
+    window._resettingGame = true; // the page-hide autosave would otherwise recreate the save during the reload
+    try { sessionStorage.setItem('ldb_skip_title_once', '1'); } catch (e) {} // a new game starts straight into Chapter 1
+    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem('ldb_save_v4'); // legacy key — must clear too, or loadGame() silently resurrects it
+    location.reload();
+  };
+  if (skipConfirm === true) { doReset(); return; }
   showConfirmModal({
     title: '⚠️ Reset all progress?',
     body: 'This deletes your save on this device: Level ' + G.p.lvl + ', ' + Number(G.p.gold || 0).toLocaleString() + ' gold, Day ' + (G.gameDay || 1) + ', and everything else. It cannot be undone. If you use Cloud Save or Export, your backups there are not touched.',
     yesLabel: 'Yes, delete everything',
-    onYes: () => {
-      window._resettingGame = true; // the page-hide autosave would otherwise recreate the save during the reload
-      localStorage.removeItem(SAVE_KEY);
-      localStorage.removeItem('ldb_save_v4'); // legacy key — must clear too, or loadGame() silently resurrects it
-      location.reload();
-    }
+    onYes: doReset
   });
 }
 
@@ -35453,6 +35511,7 @@ function rRest() {
 document.addEventListener('DOMContentLoaded', function() {
   const hasSave = loadGame();
   G.sessionRecap.startLevel = G.p.lvl;
+  showTitleScreen(hasSave);
   if (!hasSave) {
     lg('Welcome to Legends of Daybreak, San.');
     lg('Tap Adventure to start your journey!');
