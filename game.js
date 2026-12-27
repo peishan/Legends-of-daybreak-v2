@@ -10249,7 +10249,7 @@ function checkAchievements() {
 
     if (earned) {
       ach.done = true;
-      G.p.xp += ach.rw.xp;
+      G.p.xp += capRewardXp(ach.rw.xp);
       G.p.gold += ach.rw.g;
       lg('🏆 ACHIEVEMENT UNLOCKED: ' + ach.n + '! ' + ach.icon);
       showToast('🏆 Achievement unlocked: ' + ach.n, 'success');
@@ -11446,8 +11446,10 @@ const MAX_STREAK_FREEZES = 3; // stockpile cap — earned automatically, never b
 function checkDayAdvance() {
   const realToday = getRealDay();
   
-  // First time ever playing
-  if (G.lastRealDay === 0) {
+  // First time ever playing. G.lastRealDay starts out undefined on a brand-new game, so a strict
+  // === 0 check never matched and the game fell into the new-day branch with no gameDay (Day NaN,
+  // a bogus missed-day streak reset and a Catch-Up offer on the very first launch).
+  if (!G.lastRealDay) {
     G.lastRealDay = realToday;
     G.gameDay = 1;
     G.lastLoginDay = 1;
@@ -11459,12 +11461,17 @@ function checkDayAdvance() {
     G.p.focusSessionsToday = 0;
     generateDailyQuests();
     generateDailyEventDeck();
+    checkJournalLevelUnlocks(); // Chapter 1 is level 1, and nothing else would unlock it until the first level-up
     G.manaSpringUses.day = G.gameDay;
     G.manaSpringUses.count = 0;
     saveGame();
     return;
   }
   
+  // Repair a save that an earlier build left without a valid day count.
+  if (!Number.isFinite(G.gameDay) || G.gameDay < 1) G.gameDay = 1;
+  if (!Number.isFinite(G.lastLoginDay) || G.lastLoginDay < 1) G.lastLoginDay = G.gameDay;
+
   // Same real day — no advance
   if (realToday === G.lastRealDay) return;
   
@@ -12854,6 +12861,12 @@ function nextStoryObjectiveHtml() {
   return '<div class="panel" onclick="setS(\'journal\')" style="cursor:pointer;font-size:12px;color:var(--text-dim);text-align:center;">📖 ' + t + '</div>';
 }
 
+// Story and quest "reach level N" rewards pay out XP the moment the level is reached, and several
+// were worth a level or more on their own, so on a new game one fight could chain through the
+// storyline and carry the player from Level 1 to 8 with nothing played in between. A reward now never
+// pays more than one level's worth of XP, which changes nothing at higher levels where levels cost far more.
+function capRewardXp(xp) { return Math.max(0, Math.min(xp || 0, G.p.xpN || xp || 0)); }
+
 function checkStoryline() {
   for (let s of G.storyline) {
     if (s.done) continue;
@@ -12869,7 +12882,7 @@ function checkStoryline() {
     if (s.unlocked && G.p.lvl >= s.need) {
       s.c = s.need;
       s.done = true;
-      G.p.xp += s.rw.xp;
+      G.p.xp += capRewardXp(s.rw.xp);
       G.p.gold += s.rw.g;
       G.p.quests++;
       lg('📖 Storyline complete: ' + s.n + '! +' + s.rw.xp + 'XP +' + s.rw.g + 'G');
@@ -24358,6 +24371,12 @@ handleDefeat = function() {
 };
 
 function sc(zi, skipEvents) {
+  try {
+    if (!localStorage.getItem('daybreak_autocombat_tip')) {
+      localStorage.setItem('daybreak_autocombat_tip', '1');
+      if (G.cbt.autoCombat) showToast('🤖 Auto-combat is on: fights play themselves. Tap AUTO ON in a fight to take control.', 'gold');
+    }
+  } catch (e) {}
   const z=G.zones[zi];
   if (!skipEvents && showZoneIntro(zi)) return;
 
@@ -24940,7 +24959,7 @@ function checkQ(){
     if(q.t=='boss_specific'&&q.c>=q.need)q.c=q.need;
     if(q.t=='aisyah_battle'&&q.c>=q.need)q.c=q.need;
     if(q.t=='joel_battle'&&q.c>=q.need)q.c=q.need;
-    if(q.c>=q.need){q.done=true;G.p.xp+=q.rw.xp;G.p.gold+=q.rw.g;G.p.quests++;lg('Quest: '+q.n+'! +'+q.rw.xp+'XP +'+q.rw.g+'G');if(q.rw.templeRep){addTempleRep(q.rw.templeRep);}if(q.rw.item){addI(JSON.parse(JSON.stringify(q.rw.item)));lg('🎁 Received: '+q.rw.item.n+'!');showToast('🎁 '+q.rw.item.n+' received!','gold');}if(q.unlockRestSite){const site=G.rest.sites.find(s=>s.id===q.unlockRestSite);if(site){site.unlocked=true;lg('⛪ '+site.name+' is open to you now.');}}if(q.stronghold)claimStronghold(q.stronghold);checkQuestChains();checkAchievements();lvlup();}
+    if(q.c>=q.need){q.done=true;G.p.xp+=capRewardXp(q.rw.xp);G.p.gold+=q.rw.g;G.p.quests++;lg('Quest: '+q.n+'! +'+q.rw.xp+'XP +'+q.rw.g+'G');if(q.rw.templeRep){addTempleRep(q.rw.templeRep);}if(q.rw.item){addI(JSON.parse(JSON.stringify(q.rw.item)));lg('🎁 Received: '+q.rw.item.n+'!');showToast('🎁 '+q.rw.item.n+' received!','gold');}if(q.unlockRestSite){const site=G.rest.sites.find(s=>s.id===q.unlockRestSite);if(site){site.unlocked=true;lg('⛪ '+site.name+' is open to you now.');}}if(q.stronghold)claimStronghold(q.stronghold);checkQuestChains();checkAchievements();lvlup();}
   }
 }
 
@@ -25856,7 +25875,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-26.260';
+const BUILD_ID = '2026-12-27.261';
 // =========================
 
 
@@ -28098,13 +28117,12 @@ function rMiniStory(){
         h += '</div>';
       }
       if (ch.reward) {
-        h += '<div style="font-size:10px;color:var(--success);margin-top:4px;">Reward: ';
         const rewards = [];
         if (ch.reward.xp) rewards.push(ch.reward.xp + ' XP');
         if (ch.reward.gold) rewards.push(ch.reward.gold + 'G');
         if (ch.reward.affinity) rewards.push('+' + ch.reward.amt + ' ' + ch.reward.affinity + ' affinity');
         if (ch.reward.item) rewards.push(ch.reward.item.n);
-        h += rewards.join(', ') + '</div>';
+        if (rewards.length) h += '<div style="font-size:10px;color:var(--success);margin-top:4px;">Reward: ' + rewards.join(', ') + '</div>';
       }
       h += '</button>';
     }
