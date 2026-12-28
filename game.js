@@ -11965,8 +11965,24 @@ function checkJournalLevelUnlocks() {
       G.sessionRecap.chapters.push(entry.title);
       lg('📖 Journal unlocked: ' + entry.title + '!');
       showToast('📖 New story chapter unlocked!', 'gold');
+      if (entry.chapter <= EARLY_CHAPTER_PAUSE_MAX) pauseAutoCombatForStory();
     }
   }
+}
+
+// On a new game, auto-combat can chain fights fast enough that an early chapter unlocks and the
+// story has nowhere to play (popups wait for a calm moment, and a chain of fights never has one).
+// For the first chapters, switching auto-combat off for the current fight makes it end where the
+// player is, and the chapter plays right after. The next fight goes back to the player's own
+// auto-combat setting. Skipped during AFK Adventure and the Grind Room, which run unattended on purpose.
+const EARLY_CHAPTER_PAUSE_MAX = 10;
+function pauseAutoCombatForStory() {
+  try {
+    if (!G.cbt || !G.cbt.on || !G.cbt.autoCombat) return;
+    if (G.afkAdventure.active || G.grindAfkMode || G.bossRush.active) return;
+    G.cbt.autoCombat = false;
+    showToast('📖 New chapter! Auto-combat paused: finish this fight to read it.', 'gold');
+  } catch (e) {}
 }
 
 // === STORY POPUPS ===
@@ -25893,7 +25909,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-28.267';
+const BUILD_ID = '2026-12-28.268';
 // =========================
 
 
