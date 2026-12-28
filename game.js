@@ -24834,23 +24834,29 @@ function playLevelUpSound() {
   playTone(1046.5, 0.36, 0.30, 'triangle', 0.26); // C6
 }
 
+// XP needed at level N to reach N+1.
+// Levels 1-400 are the original curve, untouched, so no existing character's bar changes. It used
+// to keep compounding at 2.5% a level (then cubic past 500), which made each level cost roughly
+// twice the last every 28 levels while kills only paid a little more, so the hours per level kept
+// climbing without limit. From level 400 the cost now grows in a straight line instead:
+// cost(L) = cost(400) * (1 + XP_FLAT_GROWTH * (L - 400)), so a level takes about as long at
+// 1000 as it does at 500. Tune the two constants below to make late levels faster or slower.
+const XP_FLAT_FROM_LEVEL = 400;
+const XP_FLAT_GROWTH = 0.004;
+let _xpAtFlatStart = 0;
 function xpNeededForLevel(targetLvl) {
+  const cap = Math.min(targetLvl, XP_FLAT_FROM_LEVEL);
+  if (cap === XP_FLAT_FROM_LEVEL && _xpAtFlatStart) { if (targetLvl <= XP_FLAT_FROM_LEVEL) return _xpAtFlatStart; }
   let xpN = 100, lvl = 1;
-  while (lvl < targetLvl && lvl < 500) {
+  while (lvl < cap) {
     lvl++;
     if (lvl < 15) xpN = Math.floor(xpN * 1.5);
     else if (lvl <= 50) xpN = Math.floor(xpN * 1.18);
     else xpN = Math.floor(xpN * 1.025);
   }
-  if (targetLvl <= 500) return xpN;
-  // Past level 500, switch from compounding (exponential) growth to a polynomial
-  // power-law formula. Exponential compounding, even at a tiny rate, always
-  // eventually overflows given enough levels — the original curve broke past
-  // safe-integer range by level 1000. Polynomial growth has no such runaway
-  // risk, stays safe through at least level 10,000, and still meaningfully
-  // increases the XP requirement each level rather than flattening out.
-  const baseAt500 = xpN;
-  return Math.floor(baseAt500 * Math.pow(targetLvl / 500, 3));
+  if (targetLvl <= XP_FLAT_FROM_LEVEL) { if (cap === XP_FLAT_FROM_LEVEL) _xpAtFlatStart = xpN; return xpN; }
+  if (!_xpAtFlatStart) _xpAtFlatStart = xpN;
+  return Math.floor(_xpAtFlatStart * (1 + XP_FLAT_GROWTH * (targetLvl - XP_FLAT_FROM_LEVEL)));
 }
 
 function lvlup(){
@@ -25909,7 +25915,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-28.268';
+const BUILD_ID = '2026-12-28.269';
 // =========================
 
 
