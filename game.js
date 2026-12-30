@@ -2,6 +2,8 @@
 // Build timestamp — update this string on every deploy. Shown at the bottom of the
 // Home screen so it's possible to confirm at a glance whether a refresh actually
 // picked up the latest version, rather than a stuck cache silently serving the old one.
+// Art is shipped as WebP (about 80% smaller than the JPG/PNG originals, which are kept as fallbacks for old links).
+function artUrl(path) { return String(path).replace(/\.(jpe?g|png)(\?.*)?$/i, '.webp$2'); }
 const APP_VERSION = '2026-08-17 (Fix: localStorage quota exceeded \u2014 mealLog was the only log/history array with zero automatic cleanup, growing forever; now trimmed to a 30-day window on load and each day-advance)';
 
 // PWA Install Prompt Handler
@@ -12067,7 +12069,7 @@ function renderStoryPopup() {
   const art = getChapterArtFile(e.id) || getChapterArtFile(e.title);
   const last = cur.i === e.scenes.length - 1;
   let h = '<div class="sp-card">';
-  if (art) h += '<img class="sp-art" src="story-art/' + art + '" alt="" onerror="this.style.display=\'none\'">';
+  if (art) h += '<img class="sp-art" src="' + artUrl('story-art/' + art) + '" alt="" onerror="this.style.display=\'none\'">';
   h += '<div class="sp-kicker">' + (e.icon || '📖') + ' Chapter ' + e.chapter + ' · ' + e.title + '</div>';
   h += '<div class="sp-box" style="' + (color ? '--e-speaker:' + color + ';' : '') + '">';
   if (portrait) h += '<div class="sp-portrait">' + portrait + '</div>';
@@ -12243,7 +12245,7 @@ function hasComic(id) { return !!COMIC_PAGES[id]; }
 // Remove an id from this list when its comic and text line up. 29 and 73 are mapped above.
 const COMIC_PROBE_EXCLUDE = ['journal_075'];
 const _comicProbe = { done: {}, busy: 0, queue: [] };
-function _comicFile(entry, page) { return COMIC_BASE + 'ch' + String(entry.chapter).padStart(3, '0') + '_page' + page + '.jpg'; }
+function _comicFile(entry, page) { return COMIC_BASE + 'ch' + String(entry.chapter).padStart(3, '0') + '_page' + page + '.webp'; }
 function _comicTest(url, cb) {
   const im = new Image();
   im.onload = () => cb(true);
@@ -12289,7 +12291,7 @@ function openComicViewer(id) {
   let h = '<div class="cv-bar"><div class="cv-title">\uD83D\uDCD6 ' + entry.title + '</div>';
   h += '<button onclick="comicZoom(-0.5)" aria-label="Zoom out">\u2212</button><button onclick="comicZoom(0.5)" aria-label="Zoom in">+</button>';
   h += '<button onclick="closeComicViewer()" aria-label="Close">\u2715</button></div><div class="cv-body" id="cv-body">';
-  pages.forEach((p, i) => { h += '<img class="cv-page" src="' + COMIC_BASE + p + '" alt="' + entry.title + ' page ' + (i + 1) + '" loading="lazy">' + (pages.length > 1 ? '<div class="cv-pn">Page ' + (i + 1) + ' / ' + pages.length + '</div>' : ''); });
+  pages.forEach((p, i) => { h += '<img class="cv-page" src="' + artUrl(COMIC_BASE + p) + '" alt="' + entry.title + ' page ' + (i + 1) + '" loading="lazy">' + (pages.length > 1 ? '<div class="cv-pn">Page ' + (i + 1) + ' / ' + pages.length + '</div>' : ''); });
   h += '</div>';
   ov.innerHTML = h;
   ov.style.display = 'flex';
@@ -12336,7 +12338,7 @@ function _beatSeen() {
   return d;
 }
 function _beatSave(d) { try { localStorage.setItem(BEAT_SEEN_KEY, JSON.stringify(d)); } catch (e) {} }
-function _beatArt(name) { return 'bosses/' + name.toLowerCase().replace(/[^a-z0-9]/g, '') + '.jpg'; }
+function _beatArt(name) { return 'bosses/' + name.toLowerCase().replace(/[^a-z0-9]/g, '') + '.webp'; }
 
 // Returns true if it showed a modal; the modal's Continue re-enters sc() for the same zone.
 // Testing aid: forget which zones/bosses have had their intro, so each shows again once.
@@ -25660,7 +25662,7 @@ function renderBossReveal() {
   h += '<div style="width:100%;max-width:320px;">';
   h += '<div style="text-align:center;font-size:11px;letter-spacing:0.15em;text-transform:uppercase;color:var(--danger);margin-bottom:10px;">\u26A0\uFE0F Boss Encounter</div>';
   h += '<div style="width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 8px 32px rgba(0,0,0,0.7),0 0 40px color-mix(in srgb, var(--gold) 30%, transparent);margin-bottom:16px;">';
-  h += '<img src="bosses/' + fileName + '.jpg" style="width:100%;height:100%;object-fit:cover;display:block;">';
+  h += '<img src="bosses/' + fileName + '.webp" style="width:100%;height:100%;object-fit:cover;display:block;">';
   h += '</div>';
   h += '<div style="text-align:center;font-family:\'Cinzel\',serif;font-size:22px;font-weight:700;color:var(--gold);margin-bottom:6px;">' + boss.n + '</div>';
   h += '<div style="text-align:center;font-size:12px;color:var(--text-dim);line-height:1.6;margin-bottom:20px;font-style:italic;">' + boss.desc + '</div>';
@@ -25915,7 +25917,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-28.269';
+const BUILD_ID = '2026-12-30.270';
 // =========================
 
 
@@ -27138,9 +27140,9 @@ async function pullFromCloud() {
 // starts Chapter 1 straight away. "Skip next time" is remembered per device for people who open the
 // game many times a day.
 // First run opens on Chapter 1's art (the rescue in the rain); anyone with a save sees the Daybreak dawn.
-const TITLE_ART_FIRST_RUN = 'story-art/chapter0-rain-and-kitten.jpg';
+const TITLE_ART_FIRST_RUN = 'story-art/chapter0-rain-and-kitten.webp';
 // The series poster already carries the logo and shows the whole party, so it is used as-is.
-const TITLE_ART_RETURNING = 'story-art/title-cover.jpg';
+const TITLE_ART_RETURNING = 'story-art/title-cover.webp';
 const TITLE_SKIP_KEY = 'daybreak_skip_title';
 function _titleSummaryLine() {
   const gold = Number(G.p.gold || 0).toLocaleString();
@@ -28443,7 +28445,7 @@ function rJournalEntry(jid){
     const isLast = i === entry.scenes.length - 1;
 
     let h = '<div class="vn-view">';
-    h += '<div class="vn-stage"><img src="story-art/' + artFile + '" loading="lazy" onerror="this.parentElement.style.display=\'none\';" alt="">';
+    h += '<div class="vn-stage"><img src="' + artUrl('story-art/' + artFile) + '" loading="lazy" onerror="this.parentElement.style.display=\'none\';" alt="">';
     h += '<div class="vn-fade"></div>';
     h += '<div class="vn-chapter-label">Chapter ' + entry.chapter + ' \u00b7 ' + entry.title + '</div>';
     h += '</div>';
@@ -29820,7 +29822,7 @@ function rDragonHunt() {
     const dragonArtFile = bossArtFileName(dragon.n);
     if (dragonArtFile) {
       h += '<div style="width:100%;max-width:220px;aspect-ratio:3/4;margin:0 auto 10px;border-radius:12px;overflow:hidden;border:2px solid ' + (unlocked ? 'var(--gold)' : 'var(--border)') + ';' + (unlocked ? '' : 'filter:grayscale(0.6) brightness(0.5);') + '">';
-      h += '<img src="bosses/' + dragonArtFile + '.jpg" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.display=\'none\';">';
+      h += '<img src="bosses/' + dragonArtFile + '.webp" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentElement.style.display=\'none\';">';
       h += '</div>';
     }
     h += '<div class="panel-title" style="' + (unlocked ? 'color:var(--gold);' : '') + '">' + dragon.n + '</div>';
@@ -30017,7 +30019,7 @@ function rZoneMapElementalWars() {
   h += '<div class="st" style="text-align:center;">The Elemental Wars</div>';
   h += '<div class="btn-hint" style="text-align:center;margin-bottom:12px;">Levels 23\u201330 \u2014 tap a marker to head there directly.</div>';
   h += '<div style="position:relative;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--border);">';
-  h += '<img src="maps/elemental-wars.jpg" style="width:100%;display:block;">';
+  h += '<img src="maps/elemental-wars.webp" style="width:100%;display:block;">';
   for (const spot of ELEMENTAL_WARS_HOTSPOTS) {
     h += '<div class="map-hotspot" onclick="sc(' + spot.zi + ')" style="left:' + spot.x + '%;top:' + spot.y + '%;" title="' + spot.name + '">';
     h += '<div class="map-hotspot-dot"></div>';
@@ -30051,7 +30053,7 @@ function rZoneMapArcaneAscent() {
   h += '<div class="st" style="text-align:center;">The Arcane Ascent</div>';
   h += '<div class="btn-hint" style="text-align:center;margin-bottom:12px;">Levels 10\u201322 \u2014 tap a marker to head there directly.</div>';
   h += '<div style="position:relative;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--border);">';
-  h += '<img src="maps/arcane-ascent.jpg" style="width:100%;display:block;">';
+  h += '<img src="maps/arcane-ascent.webp" style="width:100%;display:block;">';
   for (const spot of ARCANE_ASCENT_HOTSPOTS) {
     h += '<div class="map-hotspot" onclick="sc(' + spot.zi + ')" style="left:' + spot.x + '%;top:' + spot.y + '%;" title="' + spot.name + '">';
     h += '<div class="map-hotspot-dot"></div>';
@@ -30082,7 +30084,7 @@ function rZoneMapStartingLands() {
   h += '<div class="st" style="text-align:center;">The Starting Lands</div>';
   h += '<div class="btn-hint" style="text-align:center;margin-bottom:12px;">Levels 1\u20139 \u2014 tap a marker to head there directly.</div>';
   h += '<div style="position:relative;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--border);">';
-  h += '<img src="maps/starting-lands.jpg" style="width:100%;display:block;">';
+  h += '<img src="maps/starting-lands.webp" style="width:100%;display:block;">';
   for (const spot of STARTING_LANDS_HOTSPOTS) {
     h += '<div class="map-hotspot" onclick="sc(' + spot.zi + ')" style="left:' + spot.x + '%;top:' + spot.y + '%;" title="' + spot.name + '">';
     h += '<div class="map-hotspot-dot"></div>';
@@ -30130,7 +30132,7 @@ function rZoneMapAftermathRoads() {
   h += '<div class="st" style="text-align:center;">The Aftermath Roads</div>';
   h += '<div class="btn-hint" style="text-align:center;margin-bottom:12px;">Levels 30\u201355 \u2014 tap a marker to head there directly.</div>';
   h += '<div style="position:relative;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--border);">';
-  h += '<img src="maps/aftermath-roads.jpg" style="width:100%;display:block;">';
+  h += '<img src="maps/aftermath-roads.webp" style="width:100%;display:block;">';
   for (const spot of AFTERMATH_ROADS_HOTSPOTS) {
     h += '<div class="map-hotspot" onclick="sc(' + spot.zi + ')" style="left:' + spot.x + '%;top:' + spot.y + '%;" title="' + spot.name + '">';
     h += '<div class="map-hotspot-dot"></div>';
@@ -30161,7 +30163,7 @@ function rZoneMapVerdantReach() {
   h += '<div class="st" style="text-align:center;">The Verdant Reach</div>';
   h += '<div class="btn-hint" style="text-align:center;margin-bottom:12px;">Levels 56\u201395 \u2014 tap a marker to head there directly. Lv 96+ lies past the mapped edge.</div>';
   h += '<div style="position:relative;width:100%;border-radius:14px;overflow:hidden;border:2px solid var(--border);">';
-  h += '<img src="maps/verdant-reach.jpg" style="width:100%;display:block;">';
+  h += '<img src="maps/verdant-reach.webp" style="width:100%;display:block;">';
   for (const spot of VERDANT_REACH_HOTSPOTS) {
     h += '<div class="map-hotspot" onclick="sc(' + spot.zi + ')" style="left:' + spot.x + '%;top:' + spot.y + '%;" title="' + spot.name + '">';
     h += '<div class="map-hotspot-dot"></div>';
@@ -33923,7 +33925,7 @@ const CHAPTER_ART = {
 function getChapterArt(key) {
   const file = CHAPTER_ART[key];
   if (!file) return '';
-  return '<img src="story-art/' + file + '" loading="lazy" class="chapter-art" onerror="this.style.display=\'none\';" alt="">';
+  return '<img src="' + artUrl('story-art/' + file) + '" loading="lazy" class="chapter-art" onerror="this.style.display=\'none\';" alt="">';
 }
 // Returns just the filename (or empty string) — used where a full custom <img> tag
 // needs to be built with different attributes than getChapterArt's default markup,
@@ -33955,18 +33957,18 @@ function rStorySoFar() {
   h += '<div class="st" style="text-align:center;">📖 The Story So Far</div>';
   h += '<div class="btn-hint" style="text-align:center;margin-bottom:16px;">Everything the journey has been, gathered in one place.</div>';
 
-  h += '<img src="story-art/' + STORY_SO_FAR_ART.seriesCover + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:16px;" onerror="this.style.display=\'none\';" alt="">';
+  h += '<img src="' + artUrl('story-art/' + STORY_SO_FAR_ART.seriesCover) + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:16px;" onerror="this.style.display=\'none\';" alt="">';
 
   h += '<div class="panel-title" style="margin-bottom:8px;">Season One</div>';
-  h += '<img src="story-art/' + STORY_SO_FAR_ART.season1Cover + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:10px;" onerror="this.style.display=\'none\';" alt="">';
+  h += '<img src="' + artUrl('story-art/' + STORY_SO_FAR_ART.season1Cover) + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:10px;" onerror="this.style.display=\'none\';" alt="">';
   h += '<div class="btn-hint" style="margin-bottom:8px;">The Cast, So Far</div>';
-  h += '<img src="story-art/' + STORY_SO_FAR_ART.season1Glossary + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:20px;" onerror="this.style.display=\'none\';" alt="">';
+  h += '<img src="' + artUrl('story-art/' + STORY_SO_FAR_ART.season1Glossary) + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:20px;" onerror="this.style.display=\'none\';" alt="">';
 
   h += '<div class="panel-title" style="margin-bottom:8px;">Season Two</div>';
   if (hasEnteredSeason2()) {
-    h += '<img src="story-art/' + STORY_SO_FAR_ART.season2Cover + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:10px;" onerror="this.style.display=\'none\';" alt="">';
+    h += '<img src="' + artUrl('story-art/' + STORY_SO_FAR_ART.season2Cover) + '" loading="lazy" style="width:100%;border-radius:12px;margin-bottom:10px;" onerror="this.style.display=\'none\';" alt="">';
     h += '<div class="btn-hint" style="margin-bottom:8px;">The Allies Who Followed</div>';
-    h += '<img src="story-art/' + STORY_SO_FAR_ART.season2Glossary + '" loading="lazy" style="width:100%;border-radius:12px;" onerror="this.style.display=\'none\';" alt="">';
+    h += '<img src="' + artUrl('story-art/' + STORY_SO_FAR_ART.season2Glossary) + '" loading="lazy" style="width:100%;border-radius:12px;" onerror="this.style.display=\'none\';" alt="">';
   } else {
     h += '<div class="panel" style="text-align:center;"><div class="btn-hint">🔒 Locked until Season Two begins.</div></div>';
   }
@@ -33983,7 +33985,7 @@ function rStorySoFar() {
 // the memory-lag idea established elsewhere (San and Joel's own half-remembered
 // conversations). A few threads carry a [message lost] gap on purpose.
 const SELFIE_PHOTOS = [];
-for (let i = 1; i <= 17; i++) SELFIE_PHOTOS.push('selfies/selfie' + String(i).padStart(2, '0') + '.jpg');
+for (let i = 1; i <= 17; i++) SELFIE_PHOTOS.push('selfies/selfie' + String(i).padStart(2, '0') + '.webp');
 
 const CELLPHONE_THREADS = [
   { id: 'mama', name: "Mama", icon: '👩', messages: [
@@ -34364,7 +34366,7 @@ function rCbt() {
 // portraits/ folder isn't present alongside the game files (e.g. code shared
 // without the images) — never shows a broken-image icon.
 function portraitImg(fileName, fallbackBg, letter) {
-  return '<img src="portraits/' + fileName + '.jpg" class="party-avatar-img" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+  return '<img src="portraits/' + fileName + '.webp" class="party-avatar-img" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
     '<span class="party-avatar-fallback" style="display:none;background:' + fallbackBg + ';">' + letter + '</span>';
 }
 
@@ -34404,7 +34406,7 @@ function bossArtFileName(bossName) {
 function bossArtImg(bossName, fallbackHtml) {
   const fileName = bossArtFileName(bossName);
   if (!fileName) return fallbackHtml;
-  return '<img src="bosses/' + fileName + '.jpg" class="boss-art-img" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
+  return '<img src="bosses/' + fileName + '.webp" class="boss-art-img" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\';">' +
     '<span class="boss-art-fallback">' + fallbackHtml + '</span>';
 }
 

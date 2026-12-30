@@ -3,7 +3,7 @@
 // players get the update instead of a stale cached copy. NOTE: this is a fallback safety
 // net only — the fetch strategy below is network-first for the app shell specifically so
 // updates land automatically without needing to remember to bump this every time.
-const CACHE_VERSION = 'daybreak-v4';
+const CACHE_VERSION = 'daybreak-v5';
 
 // Core app shell — changes often during active development. Network-first: always try
 // to get the latest version when online, only falling back to cache when offline.
@@ -21,14 +21,16 @@ const CORE_ASSETS = [
 const OPTIONAL_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './portraits/san.jpg',
-  './portraits/joel.jpg',
-  './portraits/aisyah.jpg',
-  './portraits/mezstorm.jpg',
-  './portraits/eliz.jpg',
-  './portraits/senedra.jpg',
-  './portraits/zaki.jpg',
-  './portraits/soel.jpg'
+  './portraits/san.webp',
+  './portraits/joel.webp',
+  './portraits/aisyah.webp',
+  './portraits/mezstorm.webp',
+  './portraits/eliz.webp',
+  './portraits/senedra.webp',
+  './portraits/zaki.webp',
+  './portraits/soel.webp',
+  './story-art/title-cover.webp',
+  './story-art/chapter0-rain-and-kitten.webp'
 ];
 
 self.addEventListener('install', (event) => {
