@@ -25917,7 +25917,7 @@ const CONTENT_VERSION = 4;
 // This tracks the actual game.js build itself — updated every time a new file is
 // deployed, so it's possible to visually confirm which version is actually loaded,
 // rather than guessing from behavior alone.
-const BUILD_ID = '2026-12-30.270';
+const BUILD_ID = '2026-12-31.271';
 // =========================
 
 
